@@ -1,14 +1,23 @@
 from dataclasses import dataclass
+from types import MappingProxyType
+from typing import TYPE_CHECKING
 
-from .enums import AttributeType, Case, Directive
+if TYPE_CHECKING:
+	from .enums import AttributeType, Case
 
-@dataclass
-class WorkData:
-	"""Script parsing process data."""
+@dataclass(frozen = True)
+class ClassifiedAttribute:
+	"""Classified attribute."""
 
-	current_type: AttributeType | None = None
-	current_case: Case | None = None
-	is_delete: bool = False
+	name: str
+	type: "AttributeType"
+
+@dataclass(frozen = True)
+class DirectiveData:
+	"""Directive data."""
+
+	name: str
+	values: tuple[str, ...] = ()
 
 @dataclass(frozen = True)
 class ExecutableLine:
@@ -16,66 +25,21 @@ class ExecutableLine:
 
 	module: str
 	is_entry_point: bool
+
 	number: int
 	value: str
 
-	@property
-	def is_operation(self) -> bool:
-		"""Condition: is line operation."""
-
-		return not self.is_directive()
-
-	def is_directive(self, directive: Directive | None = None) -> bool:
-		"""
-		Check is executable line is directive.
-
-		Args:
-			directive (Directive | None): Target direcrive to check.
-
-		Returns:
-			bool: `True` if line is representation of directive.
-		"""
-
-		if directive:
-			return self.value.startswith(f"@{directive.name}")
-
-		return self.value.startswith("@")
-
 @dataclass(frozen = True)
-class Operation:
-	"""Attributes processing operation."""
+class MutatorData:
+	"""Attribute mutator data."""
 
 	value: str
+	results: MappingProxyType["AttributeType | None", tuple[str, ...]] = MappingProxyType({})
 
-	type: AttributeType | None
-	is_deleted: bool
-	is_renamed: bool
-	case: Case | None
+@dataclass
+class WorkData:
+	"""Script parsing process data."""
 
-	result: str | None
-	in_register: bool | None
-
-	def to_dict(self) -> dict:
-		"""
-		Generate dictionary representation of data.
-
-		Returns:
-			dict: Dictionary representation of data..
-		"""
-
-		return {
-			"value": self.value,
-			"type": self.type.name.lower() if self.type else None,
-			"is_deleted": self.is_deleted,
-			"is_renamed": self.is_renamed,
-			"case": self.case,
-			"result": self.result,
-			"in_register": self.in_register,
-		}
-
-@dataclass(frozen = True)
-class ScriptValidationErrorData:
-	"""Script validation error data."""
-
-	line: ExecutableLine
-	message: str
+	current_type: "AttributeType | None" = None
+	current_case: "Case | None" = None
+	is_delete: bool = False

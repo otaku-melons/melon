@@ -1,16 +1,14 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from pathlib import Path
-
-	from ....utils.classificator.enums import Directive
+	from ....utils.classificator.enums import AttributeType
 
 class ClassificationError(Exception):
-	"""Exception: classification error."""
+	"""Exception: classification script error."""
 
 	def __init__(self, message: str):
 		"""
-		Exception: classification error.
+		Exception: classification script error.
 
 		Args:
 			message (str): Error message.
@@ -18,44 +16,37 @@ class ClassificationError(Exception):
 
 		super().__init__(message)
 
-class DirectiveDeniedInNonEntryPointError(Exception):
-	"""Exception: directive denied in non entry point."""
+class IncludeDeniedError(Exception):
+	"""Exception: include denied."""
 
-	def __init__(self, file: "Path", line: int, directive: str):
+	def __init__(self):
+		"""Exception: include denied."""
+
+		super().__init__("Modules can be included only from script entry point.")
+
+class MissingInRegisterError(Exception):
+	"""Exception: attribute mutation result missing in register."""
+
+	def __init__(self, attribute_type: "AttributeType", result: str):
 		"""
-		Exception: directive denied in non entry point.
+		Exception: attribute mutation result missing in register.
 
 		Args:
-			file (Path): Path to file with error.
-			line (int): Error line number.
-			directive (str): Directive name.
+			attribute_type (AttributeType): Attribute type.
+			result (str): Attribute mutation result.
 		"""
 
-		super().__init__(f"File \"{file}\". Directive \"@{directive}\" at line {line}.")
+		super().__init__(f"{attribute_type.name.title()}({result})")
 
-class MissingRegisterError(Exception):
-	"""Exception: register missing."""
+class UntypedAttributeError(Exception):
+	"""Exception: untyped attribute."""
 
-	def __init__(self, register_path: "Path"):
+	def __init__(self, attribute: str):
 		"""
-		Exception: register missing.
+		Exception: untyped attribute.
 
 		Args:
-			register_path (Path): Register file path.
+			attribute (str): Attribute.
 		"""
 
-		super().__init__(register_path)
-
-class UnknownDirectiveValueError(Exception):
-	"""Exception: unknown directive value."""
-
-	def __init__(self, directive: "Directive", value: str):
-		"""
-		Exception: script runtime error.
-
-		Args:
-			directive (Directive): Directive.
-			value (str): Unknown value.
-		"""
-
-		super().__init__(f"\"{value}\" for \"@{directive.name}\".")
+		super().__init__(attribute)

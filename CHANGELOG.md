@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.8]
 
 ### ✨ Added
+- Due to classification process one attribute can mutate into several attributes.
 - Chapter header parsing result now bool-interpretable. 
 - Loading environment options without prefixes from `.env` file.
 - Slugs updating in collection file if changed during parsing.
@@ -25,6 +26,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Sorting title attributes.
 
 ### 🎨 Changed
+- Title ID now used as filename by default.
 - Option `MELON_JSON_ATOMIC_WRITE` renamed to `MELON_ATOMIC_WRITE`.
 - If `MELON_USE_CACHE` option enabled scannind title directory disabled.
 - Moved into SDK `ChapterHeaderParser` and unified.
@@ -35,6 +37,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Extensions now fully separated from parsers and can be run only on parsings steps through registered methods.
 
 ### 🔥 Removed
+- Command `urun classify`.
 - Current working directory import.
 - CLI parsers packages manager (some functions saved in `pm`).
 - Assistant for elements initialization.

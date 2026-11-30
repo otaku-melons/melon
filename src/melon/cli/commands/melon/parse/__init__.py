@@ -8,7 +8,7 @@ from dublib.validators import ValidableType
 from .....core import exceptions
 from .....core.base.parser.enums import ContentType, ImagesLevel
 from .....core.system_objects.printer.templates.parsing import ParsingStatistics
-from .....utils.classificator import AttributesClassificator
+from .....utils.classificator import Classificator
 from ....base.templates import T_ForceModeRequired, T_SingleParserRequired
 from .._base import CommandProcessorTemplate
 from . import targets
@@ -42,7 +42,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 	"""Command processor."""
 
 	@property
-	def classificator(self) -> AttributesClassificator | None:
+	def classificator(self) -> Classificator | None:
 		"""Attributes classificator."""
 
 		return self.__classificator
@@ -126,7 +126,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 	def _post_init(self):
 		"""Execute after instance initialization."""
 
-		self.__classificator: AttributesClassificator | None = None
+		self.__classificator: Classificator | None = None
 
 	@override
 	def _process(self, parameters: Parameters) -> bool | None:
@@ -200,8 +200,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			self.printer.debug("No classification script found.")
 			return
 
-		self.__classificator = AttributesClassificator(script_entry_point)
-		self.__classificator.load()
+		self.__classificator = Classificator(script_entry_point)
 
 	def __parse_slugs(self, parameters: Parameters, source_operator: "BaseSourceOperator", start_index: int) -> ParsingStatistics:
 		"""

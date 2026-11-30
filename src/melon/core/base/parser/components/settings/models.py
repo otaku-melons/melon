@@ -16,7 +16,7 @@ class CommonModel(BaseModel):
 	"""Common model."""
 
 	pretty: bool = True
-	use_id_as_filename: bool = False
+	use_id_as_filename: bool = True
 	sizing_images: bool = True
 
 class NetworkModel(BaseModel):
