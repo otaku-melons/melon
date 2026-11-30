@@ -10,3 +10,13 @@ class HeaderData:
 	number: str | None
 	name: str | None
 	chapter_type: ChapterType | None
+
+	def __bool__(self) -> bool:
+		"""
+		Interpret data into boolean value.
+
+		Returns:
+			bool: `True` if parsed number.
+		"""
+
+		return bool(self.number)

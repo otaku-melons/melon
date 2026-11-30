@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.8]
 
 ### ✨ Added
+- Chapter header parsing result now bool-interpretable. 
 - Loading environment options without prefixes from `.env` file.
 - Slugs updating in collection file if changed during parsing.
 - Collector now can switch synchronization mode.
