@@ -29,7 +29,7 @@ dependencies = [
 [project.scripts]
 melon = "melon:main"
 pm = "melon:main"
-urun = "melon:main"
+util = "melon:main"
 
 [dependency-groups]
 dev = ["ruff", "pytest", "ty", "typos"]

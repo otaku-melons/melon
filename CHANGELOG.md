@@ -10,6 +10,8 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.8]
 
 ### ✨ Added
+- Command `mkscr` for generation classificator sources file.
+- Sources for classificator.
 - More colors in parsers list.
 - Fecther to make requests easier, safer and validate responses with [pydantic](https://github.com/pydantic/PYDANTIC).
 - Getters for source attributes (can be used for build classificator register).
@@ -30,6 +32,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Sorting title attributes.
 
 ### 🎨 Changed
+- CLI point `urun` renamed into `util`.
 - Title ID now used as filename by default.
 - Option `MELON_JSON_ATOMIC_WRITE` renamed to `MELON_ATOMIC_WRITE`.
 - If `MELON_USE_CACHE` option enabled scannind title directory disabled.
