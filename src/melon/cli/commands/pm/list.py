@@ -118,7 +118,7 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 
 		table = Table(box = None, header_style = "bold", pad_edge = False)
 
-		for column in ("Name", "Version", "Content", "Source", "collect"):
+		for column in ("Name", "Version", "Content", "Source", "Collect", "Attributes"):
 			table.add_column(column)
 
 		for entry_point in self.system_objects.manager.entry_points:
@@ -129,8 +129,9 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 			content: str = ", ".join(content_type.value[0] for content_type in parser_operator.content_types)
 			source: str = f"https://{parser_operator.manifest.domain}"
 			collect: str = "[green]true[/green]" if source_operator.is_collector_implemented else "[red]false[/red]"
+			attributes: str = ", ".join(sorted(element.value[0] for element in source_operator.implemented_attributes_getters))
 
-			table.add_row(entry_point.name, version, content, source, collect)
+			table.add_row(entry_point.name, version, content, source, collect, attributes)
 
 		self.printer.table(table)
 
