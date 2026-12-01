@@ -125,13 +125,14 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 			parser_operator = self.system_objects.manager.get_operator(entry_point.name)
 			source_operator = parser_operator.launch()
 
+			name: str = f"[yellow]{entry_point.name}[/yellow]"
 			version: str | None = entry_point.dist.version if entry_point.dist else None
 			content: str = ", ".join(content_type.value[0] for content_type in parser_operator.content_types)
-			source: str = f"https://{parser_operator.manifest.domain}"
+			source: str = f"[cyan]https://{parser_operator.manifest.domain}[/cyan]"
 			collect: str = "[green]true[/green]" if source_operator.is_collector_implemented else "[red]false[/red]"
 			attributes: str = ", ".join(sorted(element.value[0] for element in source_operator.implemented_attributes_getters))
 
-			table.add_row(entry_point.name, version, content, source, collect, attributes)
+			table.add_row(name, version, content, source, collect, attributes)
 
 		self.printer.table(table)
 
