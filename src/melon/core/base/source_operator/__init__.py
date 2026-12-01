@@ -1,8 +1,8 @@
 import importlib
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
 from os import PathLike
 from pathlib import Path
+from types import MappingProxyType, MethodType, ModuleType
 from typing import TYPE_CHECKING, Self
 
 from dublib.functions.filesystem import json
@@ -18,10 +18,11 @@ from ..parser.components.manifest import ParserManifest
 from ..parser.components.settings import ParserSettings
 from ..parser.enums import ContentType, ImagesLevel
 from ..structs.title import TitleDescriptor
+from .enums import AttributeType
 from .properties import SourceProperties
 
 if TYPE_CHECKING:
-	from types import ModuleType
+	from collections.abc import Sequence
 
 	from pydantic import BaseModel
 
@@ -62,8 +63,14 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 
 		self._images_downloader: ImagesDownloader = ImagesDownloader(self)
 
-		self._parser_operator.extensions.register_methods(self)
+		self._attributes_getters: MappingProxyType[AttributeType, MethodType] = MappingProxyType({
+			AttributeType.franchise: self._get_franchises,
+			AttributeType.genre: self._get_genres,
+			AttributeType.person: self._get_persons,
+			AttributeType.tag: self._get_tags,
+		})
 
+		self._parser_operator.extensions.register_methods(self)
 		self._post_init()
 
 	def collect_slugs(self, period: int | None = None, filters: str | None = None, pages: int | None = None) -> tuple[str, ...]:
@@ -153,6 +160,22 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		"""
 
 		return self._extract_slug_from_string(string)
+
+	def get_attributes(self, attribute_type: AttributeType) -> tuple[str, ...] | None:
+		"""
+		Get attribute type values (for persons their main names).
+
+		Args:
+			attribute_type (AttributeType): Attribute type.
+
+		Returns:
+			tuple[str, ...] | None: Attribute type values or `None` if getter not implemented.
+		"""
+
+		if attribute_type not in self.implemented_attributes_getters:
+			return
+
+		return tuple(self._attributes_getters[attribute_type]())
 
 	def get_content_type_by_file(self, filename: str) -> TitleDescriptor:
 		"""
@@ -253,10 +276,24 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		return self._images_downloader
 
 	@property
-	def is_collector_implemented(self) -> bool:
-		"""Condition: is `_collect_slugs()` method overridden."""
+	def implemented_attributes_getters(self) -> set[AttributeType]:
+		"""Attributes types with implemented source getters."""
 
-		return type(self)._collect_slugs is not BaseSourceOperator._collect_slugs
+		results: set[AttributeType] = set()
+
+		for attribute_type in AttributeType:
+			method: MethodType = self._attributes_getters[attribute_type]
+
+			if self._is_implemented(method):
+				results.add(attribute_type)
+
+		return results
+
+	@property
+	def is_collector_implemented(self) -> bool:
+		"""Condition: is `_collect_slugs()` method implemented."""
+
+		return self._is_implemented(self._collect_slugs)
 
 	@property
 	def manifest(self) -> ParserManifest:
@@ -327,7 +364,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 
 		pass
 
-	def _collect_slugs(self, period: int | None = None, filters: str | None = None, pages: int | None = None) -> Sequence[str]:  # noqa: ARG002
+	def _collect_slugs(self, period: int | None = None, filters: str | None = None, pages: int | None = None) -> "Sequence[str]":  # noqa: ARG002
 		"""
 		Collect slugs by parameters.
 
@@ -395,6 +432,50 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		pass
 
 	# OVERRIDABLE
+	def _get_franchises(self) -> "Sequence[str]":
+		"""
+		Get source franchises.
+
+		Returns:
+			Sequence[str]: Source franchises.
+		"""
+
+		return ()
+
+	# OVERRIDABLE
+	def _get_genres(self) -> "Sequence[str]":
+		"""
+		Get source genres.
+
+		Returns:
+			Sequence[str]: Source genres.
+		"""
+
+		return ()
+
+	# OVERRIDABLE
+	def _get_persons(self) -> "Sequence[str]":
+		"""
+		Get source persons main names.
+
+		Returns:
+			Sequence[str]: Source persons main names.
+		"""
+
+		return ()
+
+	# OVERRIDABLE
+	def _get_tags(self) -> "Sequence[str]":
+		"""
+		Get source tags.
+
+		Returns:
+			Sequence[str]: Source tags.
+		"""
+
+		return ()
+
+	# OVERRIDABLE
 	def _initialize_requestor(self) -> WebRequestor:
 		"""
 		Initialize requests operator.
@@ -417,6 +498,19 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		WebRequestorObject.add_proxies(self.settings.network.proxies)
 
 		return WebRequestorObject
+
+	def _is_implemented(self, method: MethodType) -> bool:
+		"""
+		Check is method implemented in source operator, not parent class.
+
+		Args:
+			method (MethodType): Chackable method.
+
+		Returns:
+			bool: `True` if implemented.
+		"""
+
+		return getattr(type(self), method.__name__) is not getattr(BaseSourceOperator, method.__name__)
 
 	# OVERRIDABLE
 	def _is_title_exists(self, slug: str) -> bool | None:  # noqa: ARG002

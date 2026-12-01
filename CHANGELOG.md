@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.8]
 
 ### ✨ Added
+- Getters for source attributes (can be used for build classificator register).
 - Due to classification process one attribute can mutate into several attributes.
 - Chapter header parsing result now bool-interpretable. 
 - Loading environment options without prefixes from `.env` file.

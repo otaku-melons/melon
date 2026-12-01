@@ -3,7 +3,8 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from ...core import exceptions
-from .enums import AttributeType, Flag
+from ...core.base.source_operator.enums import AttributeType
+from .enums import Flag
 from .structs import DirectiveData, ExecutableLine, MutatorData
 
 if TYPE_CHECKING:

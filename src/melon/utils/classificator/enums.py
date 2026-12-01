@@ -5,14 +5,6 @@ class Action(Enum):
 
 	DELETE = "delete"
 
-class AttributeType(Enum):
-	"""Classificator type."""
-
-	franchise = "franchises"
-	genre = "genres"
-	person = "persons"
-	tag = "tags"
-
 class Case(Enum):
 	"""Letters case."""
 

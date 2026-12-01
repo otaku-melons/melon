@@ -3,7 +3,8 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from .enums import AttributeType, Case
+	from ...core.base.source_operator.enums import AttributeType
+	from .enums import Case
 
 @dataclass(frozen = True)
 class ClassifiedAttribute:

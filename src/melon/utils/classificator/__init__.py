@@ -7,7 +7,8 @@ from dublib.functions.data.dictionary import deep_merge
 
 from ...core import exceptions
 from ...core.base.formats.base_format.person import Person
-from .enums import Action, AttributeType, Case, Flag
+from ...core.base.source_operator.enums import AttributeType
+from .enums import Action, Case, Flag
 from .parser import Parser
 from .reader import Reader
 from .structs import ClassifiedAttribute, DirectiveData, ExecutableLine, WorkData

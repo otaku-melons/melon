@@ -4,7 +4,7 @@ from types import MappingProxyType
 from dublib.functions.filesystem import json, text
 
 from ...core import exceptions
-from .enums import AttributeType
+from ...core.base.source_operator.enums import AttributeType
 from .structs import ExecutableLine
 
 class Reader:
