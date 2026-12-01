@@ -83,7 +83,7 @@ class Parser:
 		targets: tuple[str, ...] = segments[2:]
 
 		if not targets:
-			raise exceptions.utils.classificator.ClassificationError("Too few parameters for mutator.")
+			raise exceptions.utils.classificator.ClassificationError(f"Too few parameters for \"{original}\" mutator.")
 
 		results: dict[AttributeType | None, list[str]] = {}
 

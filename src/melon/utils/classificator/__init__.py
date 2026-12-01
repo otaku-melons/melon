@@ -52,10 +52,9 @@ class Classificator:
 			ClassificationError: Operation not found for attribute.
 		"""
 
-		if self.is_flag_activated(Flag.ignorecase):
-			attribute = attribute.lower()
-
-		results: tuple[ClassifiedAttribute, ...] | Action | None = self.__operations.get(attribute)
+		results: tuple[ClassifiedAttribute, ...] | Action | None = self.__operations.get(
+			attribute.lower() if self.is_flag_activated(Flag.ignorecase) else attribute,
+		)
 
 		if not results:
 			raise exceptions.utils.classificator.ClassificationError(f"Operation not found for attribute: \"{attribute}\".")

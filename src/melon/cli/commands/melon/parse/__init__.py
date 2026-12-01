@@ -34,7 +34,7 @@ class Parameters(T_ForceModeRequired, T_SingleParserRequired):
 
 	is_sorting_enabled: bool
 	is_amending_enabled: bool
-	images_level: ImagesLevel
+	images_level: ImagesLevel | None
 	is_classificator_enabled: bool
 	is_cold_saving: bool
 
@@ -107,7 +107,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		"""
 
 		image_level_value: int | None = entity.get_key_value("--images-level", expected_type = int, not_found_error = False)
-		image_level: ImagesLevel = ImagesLevel(image_level_value) if image_level_value else ImagesLevel.METAINFO
+		image_level: ImagesLevel | None = ImagesLevel(image_level_value) if image_level_value else None
 
 		return Parameters(
 			required_parser = prepared_data.required_parsers[0],
@@ -154,6 +154,25 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		source_operator = self._launch_source_operator(parameters.required_parser)
 		statistics = self.__parse_slugs(parameters, source_operator, start_index)
 		self.printer.templates.parsing.summary(statistics)
+
+	def __get_images_level(self, content_type: ContentType, selected_level: ImagesLevel | None) -> ImagesLevel:
+		"""
+		Get images default images level.
+
+		Args:
+			content_type (ContentType): Current content type.
+			selected_level (ImagesLevel | None): Current images level.
+
+		Returns:
+			ImagesLevel: Images downloading level.
+		"""
+
+		if selected_level:
+			return selected_level
+
+		match content_type:
+			case ContentType.Manga: return ImagesLevel.METAINFO
+			case ContentType.Ranobe: return ImagesLevel.ALL
 
 	def __get_parsing_targets(self, data: "CommandEntity", prepared_data: "PreparedData") -> targets.BaseParsingTarget:
 		"""
@@ -229,7 +248,8 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			current_content_type: ContentType = source_operator.get_content_type_by_slug(slug)
 
 			if not parser or parser.content_type is not current_content_type:
-				parser = source_operator.launch_parser(current_content_type, parameters.force_mode, parameters.images_level)
+				images_level: ImagesLevel = self.__get_images_level(current_content_type, parameters.images_level)
+				parser = source_operator.launch_parser(current_content_type, parameters.force_mode, images_level)
 
 			title = parser.init_empty_title(slug)
 			self.printer.templates.parsing.start(title.data, index, statistics.total)
