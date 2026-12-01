@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.8]
 
 ### ✨ Added
+- Fecther to make requests easier, safer and validate responses with [pydantic](https://github.com/pydantic/PYDANTIC).
 - Getters for source attributes (can be used for build classificator register).
 - Available attributes getters printed in parsers list.
 - Due to classification process one attribute can mutate into several attributes.
