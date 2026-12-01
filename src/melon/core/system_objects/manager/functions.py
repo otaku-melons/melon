@@ -38,11 +38,15 @@ def export_package_settings(
 	if system_objects.options.CONFIGS_DIR.as_posix() == "configs":
 		system_objects.options.CONFIGS_DIR.mkdir(exist_ok = True)
 
+	parser_name: str = package_name.split("_", maxsplit = 1)[0]
+	parser_config_directory: Path = system_objects.options.CONFIGS_DIR / parser_name
+	parser_config_directory.mkdir(exist_ok = True)
+
 	if "_" in package_name:
-		parser_name, extension_name = package_name.split("_", maxsplit = 1)
-		storage_path: Path = system_objects.options.CONFIGS_DIR / parser_name / f"{extension_name}.json"
+		extension_name = package_name[len(parser_name) + 1:]
+		storage_path: Path = parser_config_directory / f"{extension_name}.json"
 	else:
-		storage_path: Path = system_objects.options.CONFIGS_DIR / package_name / f"{package_name}.json"
+		storage_path: Path = parser_config_directory / f"{package_name}.json"
 
 	if storage_path.exists():
 
