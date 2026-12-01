@@ -150,7 +150,9 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			self.printer.error("No slugs for parsing.")
 			return False
 
-		self.__initialize_classificator(parameters)
+		if self.__initialize_classificator(parameters) is False:
+			return False
+
 		source_operator = self._launch_source_operator(parameters.required_parser)
 		statistics = self.__parse_slugs(parameters, source_operator, start_index)
 		self.printer.templates.parsing.summary(statistics)
@@ -202,12 +204,15 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 
 		raise exceptions.parsing.ParsingError("Unable determine parsing target.")
 
-	def __initialize_classificator(self, parameters: Parameters):
+	def __initialize_classificator(self, parameters: Parameters) -> bool | None:
 		"""
 		Initialize attributes classificator.
 
 		Args:
 			parameters (Parameters): Required by command parameters.
+
+		Returns:
+			bool | None: `False` if validation failed.
 		"""
 
 		if not parameters.is_classificator_enabled:
@@ -220,6 +225,12 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			return
 
 		self.__classificator = Classificator(script_entry_point)
+
+		if errors := self.__classificator.validate():
+			for error in errors:
+				self.printer.error(error, origin = "classificator")
+
+			return False
 
 	def __parse_slugs(self, parameters: Parameters, source_operator: "BaseSourceOperator", start_index: int) -> ParsingStatistics:
 		"""

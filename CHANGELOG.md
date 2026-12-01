@@ -13,21 +13,21 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Command `mkscr` for generation classificator sources file.
 - Sources for classificator.
 - More colors in parsers list.
-- Fecther to make requests easier, safer and validate responses with [pydantic](https://github.com/pydantic/PYDANTIC).
+- Fecther for responses validation with [pydantic](https://github.com/pydantic/PYDANTIC) models.
 - Getters for source attributes (can be used for build classificator register).
 - Available attributes getters printed in parsers list.
 - Due to classification process one attribute can mutate into several attributes.
-- Chapter header parsing result now bool-interpretable. 
+- Boolean-interpretable chapter header parsing result. 
 - Loading environment options without prefixes from `.env` file.
 - Slugs updating in collection file if changed during parsing.
-- Collector now can switch synchronization mode.
+- Switch synchronization mode in collector.
 - Parsers and extensions configs separated by directories.
 - Title attributes register.
 - Register environment option.
 - Image can be renamed in struct.
 - Parsing error portal.
 - Paid chapters blocker in base parser.
-- Title attributes now classified after parsing.
+- Title attributes processing after parsing.
 - Age limit check (21 or less).
 - Sorting title attributes.
 

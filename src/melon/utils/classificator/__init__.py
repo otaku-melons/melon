@@ -1,3 +1,4 @@
+from itertools import chain
 from os import PathLike
 from pathlib import Path
 from types import MappingProxyType
@@ -38,7 +39,14 @@ class Classificator:
 		self.__flags: tuple[Flag, ...] = self.__parser.parse_flags(self.lines)
 		self.__register: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__reader.read_json("register")
 		self.__sources: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__reader.read_json("sources")
+
 		self.__operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = self.__build_operations()
+
+		# Generated only if ignore case option enabled.
+		self.__lowercased_operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = MappingProxyType({
+			key.lower(): value
+			for key, value in self.__operations.items()
+		}) if self.is_flag_activated(Flag.ignorecase) else MappingProxyType({})
 
 	def classify(self, attribute: str) -> tuple[ClassifiedAttribute, ...] | Action:
 		"""
@@ -66,9 +74,10 @@ class Classificator:
 			if not is_found:
 				raise exceptions.utils.classificator.MissingInSourcesError(attribute)
 
-		results: tuple[ClassifiedAttribute, ...] | Action | None = self.__operations.get(
-			attribute.lower() if self.is_flag_activated(Flag.ignorecase) else attribute,
-		)
+		if self.is_flag_activated(Flag.ignorecase):
+			results: tuple[ClassifiedAttribute, ...] | Action | None = self.__lowercased_operations.get(attribute.lower())
+		else:
+			results: tuple[ClassifiedAttribute, ...] | Action | None = self.__operations.get(attribute)
 
 		if not results:
 			raise exceptions.utils.classificator.ClassificationError(f"Operation not found for attribute: \"{attribute}\".")
@@ -108,6 +117,35 @@ class Classificator:
 		for person_name in attributes.get(AttributeType.person, ()):
 			if not data.find_person(person_name):
 				data.add_person(Person(person_name))
+
+	def validate(self) -> tuple[str, ...]:
+		"""
+		Validate mutation operations with sources and register if available.
+
+		Returns:
+			tuple[str, ...]: Errors messages.
+		"""
+
+		errors: list[str] = []
+
+		if self.sources:
+			sources_attributes: tuple[str, ...] = tuple(chain.from_iterable(self.sources.values()))
+
+			for attribute in self.__operations.keys():
+				if attribute not in sources_attributes:
+					errors.append(f"Attribute \"{attribute}\" missing in sources.")
+
+		if self.register:
+			for results in self.__operations.values():
+
+				if not isinstance(results, tuple):
+					continue
+
+				for result in results:
+					if result.name not in self.register[result.type]:
+						errors.append(f"Mutation result {result.type.name.title()}({attribute}) missing in register.")
+
+		return tuple(errors)
 
 	@property
 	def entry_point(self) -> Path:
@@ -193,13 +231,7 @@ class Classificator:
 					))
 				operations[mutator.value] = tuple(buffer)
 
-		if not self.is_flag_activated(Flag.ignorecase):
-			return MappingProxyType(operations)
-
-		return MappingProxyType({
-			key.lower(): value
-			for key, value in operations.items()
-		})
+		return MappingProxyType(operations)
 
 	def __case_value(self, value: str, work_data: WorkData) -> str:
 		"""
