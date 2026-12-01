@@ -1,5 +1,6 @@
 from pathlib import Path
 from types import MappingProxyType
+from typing import Literal
 
 from dublib.functions.filesystem import json, text
 
@@ -20,20 +21,23 @@ class Reader:
 
 		self.__entry_point: Path = entry_point
 
-	def read_register(self) -> MappingProxyType[AttributeType, tuple[str, ...]] | None:
+	def read_json(self, file_type: Literal["register", "sources"]) -> MappingProxyType[AttributeType, tuple[str, ...]] | None:
 		"""
-		Read register.
+		Read JSON (register or sources).
+
+		Args:
+			file_type (Literal["register", "sources"]): File type: register or sources.
 
 		Returns:
-			MappingProxyType[AttributeType, tuple[str, ...]] | None: Register data or `None` if not found.
+			MappingProxyType[AttributeType, tuple[str, ...]] | None: JSON data or `None` if not found.
 		"""
 
-		register_path: Path = self.entry_point.parent / "register.json"
+		file_path: Path = self.entry_point.parent / f"{file_type}.json"
 
-		if not register_path.exists():
+		if not file_path.exists():
 			return
 
-		raw_data: dict[str, list[str]] = json.read(register_path)
+		raw_data: dict[str, list[str]] = json.read(file_path)
 		data: dict[AttributeType, tuple[str, ...]] = {}
 
 		for attribute_type in AttributeType:

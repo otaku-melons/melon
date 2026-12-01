@@ -36,7 +36,8 @@ class Classificator:
 
 		self.__lines: tuple[ExecutableLine, ...] = self.__reader.read_script()
 		self.__flags: tuple[Flag, ...] = self.__parser.parse_flags(self.lines)
-		self.__register: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__reader.read_register()
+		self.__register: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__reader.read_json("register")
+		self.__sources: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__reader.read_json("sources")
 		self.__operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = self.__build_operations()
 
 	def classify(self, attribute: str) -> tuple[ClassifiedAttribute, ...] | Action:
@@ -51,7 +52,19 @@ class Classificator:
 
 		Raises:
 			ClassificationError: Operation not found for attribute.
+			MissingInSourcesError: Attribute missing in sources.
 		"""
+
+		if self.sources is not None:
+			is_found: bool = False
+
+			for attribute_type in self.sources.keys():
+				if attribute in self.sources[attribute_type]:
+					is_found = True
+					break
+
+			if not is_found:
+				raise exceptions.utils.classificator.MissingInSourcesError(attribute)
 
 		results: tuple[ClassifiedAttribute, ...] | Action | None = self.__operations.get(
 			attribute.lower() if self.is_flag_activated(Flag.ignorecase) else attribute,
@@ -113,6 +126,12 @@ class Classificator:
 		"""Attributes register."""
 
 		return self.__register
+
+	@property
+	def sources(self) -> "MappingProxyType[AttributeType, tuple[str, ...]] | None":
+		"""Attributes sources."""
+
+		return self.__sources
 
 	def __build_operations(self) -> MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action]:  # noqa: C901
 		"""

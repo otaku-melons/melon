@@ -332,7 +332,19 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			self.printer.error("Unsupported JSON format or decoding error.")
 			return ParsingSignal.Error
 
-		except exceptions.utils.classificator.ClassificationError as exception:
+		except exceptions.utils.classificator.MissingInRegisterError as exception:
+			self.printer.error(f"Attribute mutation result missing in register: \"{exception}\".", origin = "classificator")
+			return ParsingSignal.Error
+
+		except exceptions.utils.classificator.MissingInSourcesError as exception:
+			self.printer.error(f"Attribute missing in sources: \"{exception}\".", origin = "classificator")
+			return ParsingSignal.Error
+
+		except exceptions.utils.classificator.UntypedAttributeError as exception:
+			self.printer.error(f"Untyped attribute: \"{exception}\".", origin = "classificator")
+			return ParsingSignal.Error
+
+		except exceptions.utils.classificator.BaseClassificatorError as exception:
 			self.printer.error(str(exception), origin = "classificator")
 			return ParsingSignal.Error
 

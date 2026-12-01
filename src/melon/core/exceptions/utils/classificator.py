@@ -3,7 +3,12 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 	from ...base.source_operator.enums import AttributeType
 
-class ClassificationError(Exception):
+class BaseClassificatorError(Exception):
+	"""Base classification exception."""
+
+	pass
+
+class ClassificationError(BaseClassificatorError):
 	"""Exception: classification script error."""
 
 	def __init__(self, message: str):
@@ -16,7 +21,7 @@ class ClassificationError(Exception):
 
 		super().__init__(message)
 
-class IncludeDeniedError(Exception):
+class IncludeDeniedError(BaseClassificatorError):
 	"""Exception: include denied."""
 
 	def __init__(self):
@@ -24,7 +29,7 @@ class IncludeDeniedError(Exception):
 
 		super().__init__("Modules can be included only from script entry point.")
 
-class MissingInRegisterError(Exception):
+class MissingInRegisterError(BaseClassificatorError):
 	"""Exception: attribute mutation result missing in register."""
 
 	def __init__(self, attribute_type: "AttributeType", result: str):
@@ -38,7 +43,20 @@ class MissingInRegisterError(Exception):
 
 		super().__init__(f"{attribute_type.name.title()}({result})")
 
-class UntypedAttributeError(Exception):
+class MissingInSourcesError(BaseClassificatorError):
+	"""Exception: attribute missing in sources."""
+
+	def __init__(self, attribute: str):
+		"""
+		Exception: attribute missing in sources.
+
+		Args:
+			attribute (str): Attribute.
+		"""
+
+		super().__init__(attribute)
+
+class UntypedAttributeError(BaseClassificatorError):
 	"""Exception: untyped attribute."""
 
 	def __init__(self, attribute: str):
