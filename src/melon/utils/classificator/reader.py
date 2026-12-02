@@ -21,45 +21,38 @@ class Reader:
 
 		self.__entry_point: Path = entry_point
 
-	def read_json(self, file_type: Literal["register", "sources"]) -> MappingProxyType[AttributeType, tuple[str, ...]] | None:
-		"""
-		Read JSON (register or sources).
+		self.reload()
 
-		Args:
-			file_type (Literal["register", "sources"]): File type: register or sources.
+	def reload(self):
+		"""Reload script data."""
 
-		Returns:
-			MappingProxyType[AttributeType, tuple[str, ...]] | None: JSON data or `None` if not found.
-		"""
-
-		file_path: Path = self.entry_point.parent / f"{file_type}.json"
-
-		if not file_path.exists():
-			return
-
-		raw_data: dict[str, list[str]] = json.read(file_path)
-		data: dict[AttributeType, tuple[str, ...]] = {}
-
-		for attribute_type in AttributeType:
-			data[attribute_type] = tuple(raw_data.get(attribute_type.value, ()))
-
-		return MappingProxyType(data)
-
-	def read_script(self) -> tuple[ExecutableLine, ...]:
-		"""
-		Read script executable lines.
-
-		Returns:
-			tuple[ExecutableLine, ...]: Script executable lines.
-		"""
-
-		return tuple(self.__read(self.entry_point, entry_point = True))
+		self.__lines: tuple[ExecutableLine, ...] = self.__read_script()
+		self.__register: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__read_json("register")
+		self.__sources: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__read_json("sources")
 
 	@property
 	def entry_point(self) -> Path:
 		"""Script entry point."""
 
 		return self.__entry_point
+
+	@property
+	def lines(self) -> tuple[ExecutableLine, ...]:
+		"""Script executable lines."""
+
+		return self.__lines
+
+	@property
+	def register(self) -> MappingProxyType[AttributeType, tuple[str, ...]] | None:
+		"""Attributes register."""
+
+		return self.__register
+
+	@property
+	def sources(self) -> MappingProxyType[AttributeType, tuple[str, ...]] | None:
+		"""Attributes sources."""
+
+		return self.__sources
 
 	def __include(self, line: ExecutableLine) -> list[ExecutableLine]:
 		"""
@@ -117,3 +110,37 @@ class Reader:
 		executable_lines.append(ExecutableLine(script_file.stem, entry_point, -1, "@drop"))
 
 		return executable_lines
+
+	def __read_json(self, file_type: Literal["register", "sources"]) -> MappingProxyType[AttributeType, tuple[str, ...]] | None:
+		"""
+		Read JSON (register or sources).
+
+		Args:
+			file_type (Literal["register", "sources"]): File type: register or sources.
+
+		Returns:
+			MappingProxyType[AttributeType, tuple[str, ...]] | None: JSON data or `None` if not found.
+		"""
+
+		file_path: Path = self.entry_point.parent / f"{file_type}.json"
+
+		if not file_path.exists():
+			return
+
+		raw_data: dict[str, list[str]] = json.read(file_path)
+		data: dict[AttributeType, tuple[str, ...]] = {}
+
+		for attribute_type in AttributeType:
+			data[attribute_type] = tuple(raw_data.get(attribute_type.value, ()))
+
+		return MappingProxyType(data)
+
+	def __read_script(self) -> tuple[ExecutableLine, ...]:
+		"""
+		Read script executable lines.
+
+		Returns:
+			tuple[ExecutableLine, ...]: Script executable lines.
+		"""
+
+		return tuple(self.__read(self.entry_point, entry_point = True))

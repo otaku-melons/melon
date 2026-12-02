@@ -9,6 +9,8 @@ from .....core import exceptions
 from .....core.base.parser.enums import ContentType, ImagesLevel
 from .....core.system_objects.printer.templates.parsing import ParsingStatistics
 from .....utils.classificator import Classificator
+from .....utils.classificator.reader import Reader
+from .....utils.classificator.validator import Validator
 from ....base.templates import T_ForceModeRequired, T_SingleParserRequired
 from .._base import CommandProcessorTemplate
 from . import targets
@@ -224,9 +226,17 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			self.printer.debug("No classification script found.")
 			return
 
-		self.__classificator = Classificator(script_entry_point)
+		reader = Reader(script_entry_point)
 
-		if errors := self.__classificator.validate():
+		if errors := Validator().validate(reader):
+			for error in errors:
+				self.printer.emit(error.text, message_type = error.type, origin = f"{error.line.module}.{error.line.number}")
+
+			return False
+
+		self.__classificator = Classificator(reader)
+
+		if errors := self.__classificator.check_register():
 			for error in errors:
 				self.printer.error(error, origin = "classificator")
 

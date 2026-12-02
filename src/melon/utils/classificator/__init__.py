@@ -1,5 +1,3 @@
-from itertools import chain
-from os import PathLike
 from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -11,18 +9,18 @@ from ...core.base.formats.base_format.person import Person
 from ...core.base.source_operator.enums import AttributeType
 from .enums import Action, Case, Flag
 from .parser import Parser
-from .reader import Reader
 from .structs import ClassifiedAttribute, DirectiveData, ExecutableLine, WorkData
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
 
 	from ...core.base.formats.base_format.data import BaseTitleData
+	from .reader import Reader
 
 class Classificator:
 	"""Attributes classificator."""
 
-	def __init__(self, entry_point: PathLike[str] | str):
+	def __init__(self, reader: "Reader"):
 		"""
 		Attributes classificator.
 
@@ -30,16 +28,11 @@ class Classificator:
 			entry_point (PathLike[str] | str): Script entry point.
 		"""
 
-		self.__entry_point: Path = Path(entry_point)
+		self.__reader: Reader = reader
 
-		self.__reader: Reader = Reader(self.entry_point)
 		self.__parser: Parser = Parser()
 
-		self.__lines: tuple[ExecutableLine, ...] = self.__reader.read_script()
 		self.__flags: tuple[Flag, ...] = self.__parser.parse_flags(self.lines)
-		self.__register: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__reader.read_json("register")
-		self.__sources: MappingProxyType[AttributeType, tuple[str, ...]] | None = self.__reader.read_json("sources")
-
 		self.__operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = self.__build_operations()
 
 		# Generated only if ignore case option enabled.
@@ -47,6 +40,28 @@ class Classificator:
 			key.lower(): value
 			for key, value in self.__operations.items()
 		}) if self.is_flag_activated(Flag.ignorecase) else MappingProxyType({})
+
+	def check_register(self) -> tuple[str, ...]:
+		"""
+		Validate mutation operations with sources and register if available.
+
+		Returns:
+			tuple[str, ...]: Errors messages.
+		"""
+
+		errors: list[str] = []
+
+		if self.register:
+			for results in self.__operations.values():
+
+				if not isinstance(results, tuple):
+					continue
+
+				for result in results:
+					if result.name not in self.register[result.type]:
+						errors.append(f"Mutation result {result.type.name.title()}({results}) missing in register.")
+
+		return tuple(errors)
 
 	def classify(self, attribute: str) -> tuple[ClassifiedAttribute, ...] | Action:
 		"""
@@ -128,58 +143,29 @@ class Classificator:
 
 		return tuple(purged)
 
-	def validate(self) -> tuple[str, ...]:
-		"""
-		Validate mutation operations with sources and register if available.
-
-		Returns:
-			tuple[str, ...]: Errors messages.
-		"""
-
-		errors: list[str] = []
-
-		if self.sources:
-			sources_attributes: tuple[str, ...] = tuple(chain.from_iterable(self.sources.values()))
-
-			for attribute in self.__operations.keys():
-				if attribute not in sources_attributes:
-					errors.append(f"Attribute \"{attribute}\" missing in sources.")
-
-		if self.register:
-			for results in self.__operations.values():
-
-				if not isinstance(results, tuple):
-					continue
-
-				for result in results:
-					if result.name not in self.register[result.type]:
-						errors.append(f"Mutation result {result.type.name.title()}({attribute}) missing in register.")
-
-		return tuple(errors)
-
 	@property
 	def entry_point(self) -> Path:
 		"""Script entry point."""
 
-		return self.__entry_point
+		return self.__reader.entry_point
 
 	@property
 	def lines(self) -> tuple["ExecutableLine", ...]:
 		"""Script executable lines."""
 
-		return self.__lines
+		return self.__reader.lines
 
 	@property
 	def register(self) -> "MappingProxyType[AttributeType, tuple[str, ...]] | None":
 		"""Attributes register."""
 
-		return self.__register
+		return self.__reader.register
 
 	@property
 	def sources(self) -> "MappingProxyType[AttributeType, tuple[str, ...]] | None":
 		"""Attributes sources."""
 
-		return self.__sources
+		return self.__reader.sources
 
 	def __build_operations(self) -> MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action]:  # noqa: C901
 		"""
