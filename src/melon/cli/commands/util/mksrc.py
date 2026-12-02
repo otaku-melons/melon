@@ -29,6 +29,7 @@ class CommandProcessor(CommandProcessorTemplate[T_SingleParserRequired]):
 		"""
 
 		self._add_parser_position()
+		self._add_mirror_key()
 
 		return model
 
@@ -101,4 +102,3 @@ class CommandProcessor(CommandProcessorTemplate[T_SingleParserRequired]):
 
 		if is_exists:
 			self.printer.warning("File overwritten.")
-

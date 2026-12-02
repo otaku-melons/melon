@@ -357,7 +357,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 
 	def _authorize(self):
 		"""
-		It is executed after `_InitializeRequestor()` and wrapped to catch `TokenExpiredError` exceptions.
+		It is executed after `_initialize_requestor()` and wrapped to catch `TokenExpiredError` exceptions.
 
 		Used to set up authorization based on the _Authorization_ header.
 		"""
@@ -537,8 +537,8 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		"""
 		Execute after mirror changing.
 
-		:param mirror: Mirror domain.
-		:type mirror: str | None
+		Args:
+			mirror (str | None): Mirror domain.
 		"""
 
 		pass
