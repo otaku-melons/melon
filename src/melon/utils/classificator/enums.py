@@ -4,6 +4,7 @@ class Action(Enum):
 	"""Attribute action."""
 
 	DELETE = "delete"
+	PURGE = "purge"
 
 class Case(Enum):
 	"""Letters case."""
@@ -17,5 +18,3 @@ class Flag(Enum):
 
 	ignorecase = "ignorecase"
 	purge = "purge"
-	register = "register"
-	sources = "sources"

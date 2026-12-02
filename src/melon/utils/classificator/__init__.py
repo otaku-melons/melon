@@ -80,6 +80,10 @@ class Classificator:
 			results: tuple[ClassifiedAttribute, ...] | Action | None = self.__operations.get(attribute)
 
 		if not results:
+
+			if self.is_flag_activated(Flag.purge):
+				return Action.PURGE
+
 			raise exceptions.utils.classificator.ClassificationError(f"Operation not found for attribute: \"{attribute}\".")
 
 		return results
@@ -97,18 +101,22 @@ class Classificator:
 
 		return flag in self.__flags
 
-	def process_title(self, data: "BaseTitleData"):
+	def process_title(self, data: "BaseTitleData") -> tuple[str, ...]:
 		"""
-		Process title attributes.
+		Process title genres and tags.
 
 		Args:
 			title (BaseTitleController[BaseTitleData]): Title controller.
+
+		Returns:
+			tuple[str, ...]: Purged attributes.
 		"""
 
 		attributes: dict[AttributeType, list[str]] = {}
+		purged: list[str] = []
 
-		deep_merge(attributes, self.__process_title_attributes(data.genres))
-		deep_merge(attributes, self.__process_title_attributes(data.tags))
+		deep_merge(attributes, self.__process_title_attributes(purged, data.genres))
+		deep_merge(attributes, self.__process_title_attributes(purged, data.tags))
 
 		data.set_genres(attributes.get(AttributeType.genre, ()))
 		data.set_tags(attributes.get(AttributeType.tag, ()))
@@ -117,6 +125,8 @@ class Classificator:
 		for person_name in attributes.get(AttributeType.person, ()):
 			if not data.find_person(person_name):
 				data.add_person(Person(person_name))
+
+		return tuple(purged)
 
 	def validate(self) -> tuple[str, ...]:
 		"""
@@ -312,11 +322,12 @@ class Classificator:
 
 		raise exceptions.utils.classificator.ClassificationError(f"Unknown attribute type cut: \"{letter}\".")
 
-	def __process_title_attributes(self, attributes: "Sequence[str]") -> dict[AttributeType, list[str]]:
+	def __process_title_attributes(self, purged: list[str], attributes: "Sequence[str]") -> dict[AttributeType, list[str]]:
 		"""
 		Process title attributes.
 
 		Args:
+			purged (list[str]): List to store purged attributes.
 			attributes (Sequence[str]): Title attributes.
 
 		Returns:
@@ -330,7 +341,12 @@ class Classificator:
 
 		for attribute in attributes:
 			action: tuple[ClassifiedAttribute, ...] | Action = self.classify(attribute)
-			if action is Action.DELETE:
+
+			if not isinstance(action, tuple):
+
+				if action is Action.PURGE:
+					purged.append(attribute)
+
 				continue
 
 			for operation in action:

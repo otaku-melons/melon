@@ -317,7 +317,11 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			self.printer.emit(f"Title ID: [b]{title.data.id}[/b].")
 
 			if self.classificator:
-				self.classificator.process_title(title.data)
+				purged: tuple[str, ...] = self.classificator.process_title(title.data)
+
+				for attribute in purged:
+					self.printer.warning(f"Attribute \"{attribute}\" purged.")
+
 				self.printer.emit("Attributes classified.")
 
 			if not parameters.force_mode:

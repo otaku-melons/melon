@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.8]
 
 ### ✨ Added
+- Options **purge** and **ignorecase** for classificator scripts.
 - Command `mkscr` for generation classificator sources file.
 - Sources for classificator.
 - More colors in parsers list.
@@ -23,7 +24,6 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Switch synchronization mode in collector.
 - Parsers and extensions configs separated by directories.
 - Title attributes register.
-- Register environment option.
 - Image can be renamed in struct.
 - Parsing error portal.
 - Paid chapters blocker in base parser.
