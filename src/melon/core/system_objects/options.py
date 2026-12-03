@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import override
+from typing import Annotated, override
 
 from pydantic_settings import (
 	BaseSettings,
@@ -8,6 +8,8 @@ from pydantic_settings import (
 	PydanticBaseSettingsSource,
 	SettingsConfigDict,
 )
+
+from dublib.validators import types
 
 class Options(BaseSettings):
 	"""Melon environment options."""
@@ -19,11 +21,11 @@ class Options(BaseSettings):
 		frozen = True,
 	)
 
-	CONFIGS_DIR: Path = Path("configs")
+	CONFIGS_DIR: Annotated[Path, types.ExistingDirPath] = Path("configs")
 	DEBUG: bool = False
-	DEFAULT_OUTPUT_DIR: Path = Path("output")
+	DEFAULT_OUTPUT_DIR: Annotated[Path, types.ExistingDirPath] = Path("output")
 	ATOMIC_WRITE: bool = True
-	TEMP_DIR: Path = Path("temp")
+	TEMP_DIR: Annotated[Path, types.ExistingDirPath] = Path("temp")
 	USE_CACHE: bool = True
 
 	@override

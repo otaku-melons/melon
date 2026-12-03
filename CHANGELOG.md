@@ -51,6 +51,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Linter.
 
 ### 🐛 Fixed
+- Potential non-default images parents directories creation.
 - Identical footnotes ID.
 - Some sequences in title data dictionary not cleared before setters called.
 
