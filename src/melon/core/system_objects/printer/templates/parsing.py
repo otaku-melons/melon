@@ -45,7 +45,7 @@ class ParsingTemplates(_BaseTemplatesSection):
 		progress_string: str = f"[{progress[0]}/{progress[1]}]"
 		chapter_note: str = "Paid chapter" if chapter.is_paid else "Chapter"
 		result: str = "empty after amending" if chapter.is_empty else "amended"
-		comment = comment.strip() if comment else ""
+		comment = f" {comment}" if comment else ""
 
 		text = f"{progress_string} {chapter_note} {chapter.id} {result}.{comment}"
 
