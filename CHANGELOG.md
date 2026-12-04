@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.9]
 
 ### ✨ Added
+- Images migration if used descriptive file name changed.
 - Option for skipping empty titles saving.
 
 ## [1.0.0-rc.8] - 2026-12-04

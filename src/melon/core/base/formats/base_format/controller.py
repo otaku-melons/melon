@@ -166,7 +166,7 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 		chapters_count: int = self.chapters_count
 
 		if not self.parser.settings.common.save_empty_titles and not chapters_count:
-			# TODO: Remove also images.
+			shutil.rmtree(self.images_directory)
 			is_exists: bool = self.path.exists()
 			if is_exists: self.path.unlink()
 
@@ -192,11 +192,16 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 			json.write(self.path, data, atomic = self._parser.portals.printer.system_objects.options.ATOMIC_WRITE)
 
 		if not self._parser.settings.common.use_id_as_filename and is_slug_changed:
+			original_images_directory: Path = self.images_directory
 			original_path = self.path
+
 			new_path = original_path.with_stem(self._data.slug)
 			original_path.rename(new_path)
 			self._slug = self._data.slug
 			is_local_file_renamed = True
+
+			shutil.copytree(original_images_directory, self.images_directory, dirs_exist_ok = True)
+			shutil.rmtree(original_images_directory)
 
 		self._update_journal()
 
@@ -234,7 +239,7 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 
 	@property
 	def images_directory(self) -> Path:
-		"""Путь к директории изображений тайтла."""
+		"""Title images directory."""
 
 		directory = self._parser.settings.directories.images / self.used_filename
 		directory.mkdir(exist_ok = True)
