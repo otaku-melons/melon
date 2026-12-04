@@ -163,6 +163,21 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 		:rtype: SavingResult
 		"""
 
+		chapters_count: int = self.chapters_count
+
+		if not self.parser.settings.common.save_empty_titles and not chapters_count:
+			# TODO: Remove also images.
+			is_exists: bool = self.path.exists()
+			if is_exists: self.path.unlink()
+
+			return SavingResult(
+				is_saved = False,
+				chapters_count = chapters_count,
+				is_slug_changed = None,
+				is_local_file_affected = is_exists,
+				unused_images_removed = 0,
+			)
+
 		self._sort_attributes()
 		data: dict[str, Any] = self._data.to_dict(sorting)
 
@@ -187,8 +202,9 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 
 		return SavingResult(
 			is_saved = not is_local_file_equal,
+			chapters_count = chapters_count,
 			is_slug_changed = self.data.slug if is_slug_changed else None,
-			is_local_file_renamed = is_local_file_renamed,
+			is_local_file_affected = is_local_file_renamed,
 			unused_images_removed = self._clear_unused_images(),
 		)
 
@@ -232,8 +248,8 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 		return bool(self._local_file_path)
 
 	@property
-	def parser(self) -> "BaseParser":
-		"""Парсер."""
+	def parser(self) -> "BaseParser[BaseSourceOperator, BaseModel, BaseTitleController]":
+		"""Parser."""
 
 		return self._parser
 

@@ -25,6 +25,8 @@ class SavingResult:
 	"""Title data saving result."""
 
 	is_saved: bool
-	is_slug_changed: str | None
-	is_local_file_renamed: bool
-	unused_images_removed: int
+	chapters_count: int
+
+	is_slug_changed: str | None = None
+	is_local_file_affected: bool = False
+	unused_images_removed: int = 0

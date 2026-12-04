@@ -15,9 +15,11 @@ class DirectoriesModel(BaseModel):
 class CommonModel(BaseModel):
 	"""Common model."""
 
+	only_best_image: bool = True
 	pretty: bool = True
-	use_id_as_filename: bool = True
+	save_empty_titles: bool = False
 	sizing_images: bool = True
+	use_id_as_filename: bool = True
 
 class NetworkModel(BaseModel):
 	"""Network model."""

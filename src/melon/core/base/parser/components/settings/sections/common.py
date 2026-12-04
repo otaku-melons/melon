@@ -15,6 +15,12 @@ class Common(BaseSettingsSection["CommonModel"]):
 		return self._data.pretty
 
 	@property
+	def save_empty_titles(self) -> bool:
+		"""Condition: is title saving enabled if no content."""
+
+		return self._data.save_empty_titles
+
+	@property
 	def sizing_images(self) -> bool:
 		"""Codnition: is images resolutions required."""
 

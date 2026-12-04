@@ -112,14 +112,22 @@ class ParsingTemplates(_BaseTemplatesSection):
 			result (SavingResult): Title saving result.
 		"""
 
+		if not result.is_saved and not result.chapters_count:
+			self.printer.emit("Title empty. Saving skipped.")
+
 		if result.is_slug_changed:
 			self.printer.emit("Title slug changed.")
 
-		if result.is_saved: self.printer.emit("Saved.")
-		else: self.printer.emit("No changes. Saving skipped.")
+		if result.is_saved:
+			self.printer.emit("Saved.")
+		elif result.chapters_count:
+			self.printer.emit("No changes. Saving skipped.")
 
-		if result.is_local_file_renamed:
-			self.printer.emit("File renamed by new slug.")
+		if result.is_local_file_affected:
+			if result.is_saved:
+				self.printer.emit("File renamed by new slug.")
+			else:
+				self.printer.emit("Descriptive file removed.")
 
 		if result.unused_images_removed:
 			self.printer.emit(f"Removed {result.unused_images_removed} unused images.")
