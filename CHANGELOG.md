@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.8]
 
 ### ✨ Added
+- Amending signals.
 - Options **purge** and **ignorecase** for classificator scripts.
 - Command `mkscr` for generation classificator sources file.
 - Sources for classificator.

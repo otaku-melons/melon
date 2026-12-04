@@ -12,6 +12,7 @@ from .components.images_downloader import (
 	ImagesDownloader,
 )
 from .enums import ContentType, ImagesLevel
+from .structs import OK, AmendResult, Auto, Skipped
 
 if TYPE_CHECKING:
 	from pydantic import BaseModel
@@ -61,26 +62,31 @@ class BaseParser[SO: "BaseSourceOperator", CSM: "BaseModel", T: "BaseTitleContro
 
 		for index in range(empty_chapters_count):
 			branch, chapter = empty_chapters[index]
-
-			if chapter.is_paid and is_paid_chapters_blocked:
-				self.portals.chapter_skipped(chapter)
-				continue
-
-			message: str | None = self._amend(branch, chapter)
 			progress: tuple[int, int] = (index + 1, empty_chapters_count)
 
+			if chapter.is_paid and is_paid_chapters_blocked:
+				self.portals.printer.templates.parsing.chapter_skipped(chapter, progress)
+				continue
+
+			result: OK | Skipped = self._perform_amend(branch, chapter)
+
+			if isinstance(result, Skipped):
+				self.portals.printer.templates.parsing.chapter_skipped(chapter, progress, result.comment)
+
+				if result.block_paid_chapters:
+					self.portals.printer.debug("Paid chapters blocked. Will be skipped.")
+					is_paid_chapters_blocked = True
+
+				continue
+
 			if not chapter.is_empty:
-				self.portals.printer.templates.parsing.chapter_amended(chapter, progress, message)
+				self.portals.printer.templates.parsing.chapter_amended(chapter, progress, result.comment)
 				amended_chapters_count += 1
 
 				if self._images_level is ImagesLevel.ALL:
 					self._download_images(chapter.images, subdir = str(chapter.id))
 
 				continue
-
-			if chapter.is_paid:
-				self.portals.printer.debug("Paid chapters blocked. Will be skipped.")
-				is_paid_chapters_blocked = True
 
 		self.portals.printer.templates.parsing.amending_end(amended_chapters_count)
 
@@ -254,7 +260,7 @@ class BaseParser[SO: "BaseSourceOperator", CSM: "BaseModel", T: "BaseTitleContro
 		return self._title
 
 	@abstractmethod
-	def _amend(self, branch: Branch, chapter: Any) -> str | None:
+	def _amend(self, branch: Branch, chapter: Any) -> AmendResult | None:
 		"""
 		Amend chapter content.
 
@@ -263,7 +269,7 @@ class BaseParser[SO: "BaseSourceOperator", CSM: "BaseModel", T: "BaseTitleContro
 			chapter (Any): Chapter
 
 		Returns:
-			str | None: Optional additional message about amending result.
+			AmendResult | None: Amend result or `None` if success (result will be automatically created based on chapter content).
 		"""
 
 		pass
@@ -348,6 +354,35 @@ class BaseParser[SO: "BaseSourceOperator", CSM: "BaseModel", T: "BaseTitleContro
 		"""Parse title data without chapters content."""
 
 		pass
+
+	def _perform_amend(self, branch: Branch, chapter: "BaseChapter") -> OK | Skipped:
+		"""
+		Perform chapter amending and transform.
+
+		Args:
+			branch (Branch): Branch.
+			chapter (BaseChapter): Chapter.
+
+		Returns:
+			OK | Skipped: Description.
+
+		Raises:
+			TypeError: Incorrect amending signal type.
+		"""
+
+		result: AmendResult | None = self._amend(branch, chapter)
+
+		if result is None or isinstance(result, Auto):
+
+			if chapter.is_empty:
+				result = Skipped(block_paid_chapters = bool(chapter.is_paid))
+			else:
+				result = OK()
+
+		if not isinstance(result, OK | Skipped):
+			raise TypeError("Incorrect amending signal type.")
+
+		return result
 
 	# OVERRIDABLE
 	def _post_init(self):

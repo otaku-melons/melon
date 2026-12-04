@@ -32,22 +32,22 @@ class ParsingTemplates(_BaseTemplatesSection):
 
 		self.printer.emit(f"Amended chapters count: {count}.")
 
-	def chapter_amended(self, chapter: "BaseChapter", progress: tuple[int, int], message: str | None = None):
+	def chapter_amended(self, chapter: "BaseChapter", progress: tuple[int, int], comment: str | None = None):
 		"""
 		Emit message: chapter amended (warning if chapter empty).
 
 		Args:
 			chapter (BaseChapter): Chapter.
 			progress (tuple[int, int]): Progress tuple: processed chapter index (numeration from 1) and total empty chapters count.
-			message (str | None): Optional message about chapter amending.
+			comment (str | None): Optional comment about chapter amending.
 		"""
 
 		progress_string: str = f"[{progress[0]}/{progress[1]}]"
 		chapter_note: str = "Paid chapter" if chapter.is_paid else "Chapter"
 		result: str = "empty after amending" if chapter.is_empty else "amended"
-		message = message.strip() if message else ""
+		comment = comment.strip() if comment else ""
 
-		text = f"{progress_string} {chapter_note} {chapter.id} {result}.{message}"
+		text = f"{progress_string} {chapter_note} {chapter.id} {result}.{comment}"
 
 		if chapter.is_empty: self.printer.warning(text)
 		else: self.printer.emit(text)
@@ -62,6 +62,29 @@ class ParsingTemplates(_BaseTemplatesSection):
 
 		note: str = "Paid chapter" if chapter.is_paid else "Chapter"
 		self.printer.emit(f"{note} {chapter.id} repaired.")
+
+	def chapter_skipped(self, chapter: "BaseChapter", progress: tuple[int, int], comment: str | None = None):
+		"""
+		Emit message: chapter amended (warning if chapter empty).
+
+		Args:
+			chapter (BaseChapter): Chapter.
+			progress (tuple[int, int]): Progress tuple: processed chapter index (numeration from 1) and total empty chapters count.
+			comment (str | None): Optional comment about chapter amending.
+		"""
+
+		progress_string: str = f"[{progress[0]}/{progress[1]}] "
+		chapter_type_note: str = "Paid chapter " if chapter.is_paid else "Chapter "
+		chapter_identifier: str = ""
+
+		if chapter.id:
+			chapter_identifier = str(chapter.id)
+		elif chapter.slug:
+			chapter_identifier = f"\"{chapter.slug}\""
+
+		comment = f" {comment}" if comment else ""
+		text: str = f"{progress_string}{chapter_type_note}{chapter_identifier} skipped.{comment}"
+		self.printer.emit(text)
 
 	def progress(self, index: int, count: int):
 		"""

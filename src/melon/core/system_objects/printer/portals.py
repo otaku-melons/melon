@@ -69,27 +69,6 @@ class Portals:
 		if raise_error:
 			raise exceptions.parsing.ChapterNotFoundError(chapter.id, chapter.slug)
 
-	def chapter_skipped(self, chapter: "BaseChapter", comment: str | None = None):
-		"""
-		Message: chapter skipped.
-
-		Args:
-			chapter (BaseChapter): Chapter.
-			comment (str | None): Comment text. Will be added as sentence at message end.
-		"""
-
-		chapter_type_note: str = "Paid chapter " if chapter.is_paid else "Chapter "
-		chapter_identifier: str = ""
-
-		if chapter.id:
-			chapter_identifier = str(chapter.id)
-		elif chapter.slug:
-			chapter_identifier = f"\"{chapter.slug}\""
-
-		comment = f" {comment}" if comment else ""
-		text: str = f"{chapter_type_note}{chapter_identifier} skipped.{comment}"
-		self.printer.emit(text)
-
 	def collect_progress_by_page(self, page: int):
 		"""
 		Message: slugs collecting progress by page.
