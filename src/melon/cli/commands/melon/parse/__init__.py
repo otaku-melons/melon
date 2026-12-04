@@ -300,8 +300,8 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 				self.printer.templates.parsing.saving_result(result)
 
 				# Replace slug in collection if changed.
-				if new_slug := result.is_slug_changed:
-					parameters.target.collection.replace(slug, new_slug)
+				if result.is_slug_changed and isinstance(parameters.target, targets.PassingTarget_Collection):
+					parameters.target.collection.replace(slug, result.is_slug_changed)
 					self.printer.debug("Slug in collection updated.")
 
 			statistics.parsed += 1

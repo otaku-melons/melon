@@ -224,14 +224,13 @@ class ImagesDownloader:
 		if data.image_type in (ImageType.Slide, ImageType.Illustration) and not subdir:
 			raise ValueError("Missing subdirectory for chapter image.")
 
-		title_images_directory: Path = self.__SourceOperator.settings.directories.images / title.used_filename
 		image_type_directory: Path = Path(data.image_type.value if data.image_type else "")
-		directory: Path = title_images_directory / image_type_directory
-		directory.mkdir(exist_ok = True)
+		directory: Path = self.__SourceOperator.settings.directories.images / title.used_filename / image_type_directory
 
 		if subdir:
 			directory /= subdir
-			directory.mkdir(exist_ok = True)
+
+		directory.mkdir(parents = True, exist_ok = True)
 
 		result = self.download_image(
 			url = data.link,
