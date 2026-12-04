@@ -11,12 +11,13 @@ from .models import SettingsModel
 from .sections import Common, Directories, Filters, Network
 
 if TYPE_CHECKING:
-	from ......core.system_objects import SystemObjects
+	from .....system_objects import SystemObjects
+	from .....system_objects.manager.parsers.operator import ParserOperator
 
 class ParserSettings[T: BaseModel]:
 	"""Parser settings."""
 
-	def __init__(self, system_objects: "SystemObjects", parser_name: str):
+	def __init__(self, parser_operator: "ParserOperator"):
 		"""
 		Parser settings.
 
@@ -25,8 +26,10 @@ class ParserSettings[T: BaseModel]:
 			parser_name (str): Parser name.
 		"""
 
-		self.__system_objects: SystemObjects = system_objects
-		self.__parser_name: str = parser_name
+		self.__parser_operator: ParserOperator = parser_operator
+
+		self.__system_objects: SystemObjects = parser_operator.system_objects
+		self.__parser_name: str = parser_operator.name
 
 		self.__adapter: TypeAdapter[SettingsModel] = TypeAdapter(SettingsModel)
 		self.__settings_preset_path: Path = Path(str(resources.files(self.__parser_name) / "settings" / "settings.json"))
@@ -67,11 +70,15 @@ class ParserSettings[T: BaseModel]:
 
 	@property
 	def custom(self) -> T:
-		"""Settings section: custom."""
+		"""
+		Settings section: custom.
+
+		Raises:
+			TypeError: Custom settings required, but untyped.
+		"""
 
 		if self.__custom is None:
-			# TODO: Use custom exception.
-			raise ValueError("Custom settings required, but unparsed.")
+			raise TypeError("Custom settings required, but untyped.")
 
 		return self.__custom
 
@@ -111,7 +118,7 @@ class ParserSettings[T: BaseModel]:
 
 		settings_paths: tuple[Path, Path] = (
 			self.preset_path,
-			self.__system_objects.options.CONFIGS_DIR / self.__parser_name / f"{self.__parser_name}.json",
+			self.__parser_operator.configs_directory / f"{self.__parser_name}.json",
 		)
 
 		for settings_path in settings_paths:

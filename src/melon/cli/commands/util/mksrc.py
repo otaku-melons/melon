@@ -91,8 +91,7 @@ class CommandProcessor(CommandProcessorTemplate[T_SingleParserRequired]):
 			sources[attribute_type.value] = attributes
 			self.printer.emit(f"{attribute_type.value.title()} received: {len(attributes)}.")
 
-		parser_config_directory: Path = self.system_objects.options.CONFIGS_DIR / source_operator.parser_name
-		parser_config_directory.mkdir(exist_ok = True)
+		parser_config_directory: Path = parameters.required_parser.configs_directory
 		script_directory: Path = parser_config_directory / "classificator"
 		script_directory.mkdir(exist_ok = True)
 		sources_file: Path = script_directory / "sources.json"

@@ -68,7 +68,7 @@ class ExtensionsManager:
 			buffer: dict[str, Any] = json.read(preset_path)
 			base_settings = dictionary.deep_merge(base_settings, buffer, uniqueness = True)
 
-		return export_package_settings(self.system_objects, extension_package_name, base_settings, strategy)
+		return export_package_settings(self.system_objects, self.__parser_operator.configs_directory, extension_package_name, base_settings, strategy)
 
 	def get_extension_registrator(self, extension_package_name: str) -> Registrator:
 		"""

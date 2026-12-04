@@ -48,8 +48,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 
 		self._parser_operator: ParserOperator = parser_operator
 
-		self._settings: ParserSettings[CSM] = ParserSettings(self.system_objects, self.parser_name)
-		self._settings.parse_custom_settings(self._export_custom_settings_model())
+		self.parser_operator.settings.parse_custom_settings(self._export_custom_settings_model())
 
 		self._properties: SourceProperties = self._export_source_properties()
 		self._requestor: WebRequestor = self._initialize_requestor()
@@ -335,7 +334,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 	def settings(self) -> ParserSettings[CSM]:
 		"""Parser settings."""
 
-		return self._settings
+		return self._parser_operator.settings
 
 	@property
 	def shared_data(self) -> "SharedData":

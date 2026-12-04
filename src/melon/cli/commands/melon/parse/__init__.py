@@ -220,7 +220,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		if not parameters.is_classificator_enabled:
 			return
 
-		script_entry_point: Path = self.system_objects.options.CONFIGS_DIR / parameters.required_parser.name / "classificator" / "main.mcs"
+		script_entry_point: Path = parameters.required_parser.configs_directory / "classificator" / "main.mcs"
 
 		if not script_entry_point.exists():
 			self.printer.debug("No classification script found.")

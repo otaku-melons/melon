@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
 def export_package_settings(
 	system_objects: "SystemObjects",
+	configs_directory: "Path",
 	package_name: str,
 	base_settings: dict,
 	strategy: ExportStrategy = ExportStrategy.Skip,
@@ -21,6 +22,7 @@ def export_package_settings(
 
 	Args:
 		system_objects (SystemObjects): System objects collection.
+		configs_directory (Path): Parser configs directory.
 		package_name (str): Package name.
 		base_settings (dict): Base settings
 		strategy (ExportStrategy): Settings export strategy.
@@ -33,20 +35,13 @@ def export_package_settings(
 		return ExportResult.Missing
 
 	is_atomic_write: bool = system_objects.options.ATOMIC_WRITE
-
-	# Create only if default directory.
-	if system_objects.options.CONFIGS_DIR.as_posix() == "configs":
-		system_objects.options.CONFIGS_DIR.mkdir(exist_ok = True)
-
 	parser_name: str = package_name.split("_", maxsplit = 1)[0]
-	parser_config_directory: Path = system_objects.options.CONFIGS_DIR / parser_name
-	parser_config_directory.mkdir(exist_ok = True)
 
 	if "_" in package_name:
 		extension_name = package_name[len(parser_name) + 1:]
-		storage_path: Path = parser_config_directory / f"{extension_name}.json"
+		storage_path: Path = configs_directory / f"{extension_name}.json"
 	else:
-		storage_path: Path = parser_config_directory / f"{package_name}.json"
+		storage_path: Path = configs_directory / f"{package_name}.json"
 
 	if storage_path.exists():
 

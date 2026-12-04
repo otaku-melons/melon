@@ -12,6 +12,7 @@ from ....base.parser.components.settings import ParserSettings
 from ....base.parser.components.settings.models import SettingsModel
 from ....base.parser.enums import ContentType
 from ....base.source_operator import BaseSourceOperator
+from ...options.enums import DefaultDirectory
 from ..enums import ExportResult, ExportStrategy
 from ..extensions.manager import ExtensionsManager
 from ..functions import export_package_settings
@@ -41,7 +42,7 @@ class ParserOperator:
 		self.__extensions_manager: ExtensionsManager = ExtensionsManager(self)
 
 		self.__manifest: ParserManifest = ParserManifest(self.system_objects, self.name)
-		self.__settings: ParserSettings = ParserSettings(self.system_objects, self.name)
+		self.__settings: ParserSettings = ParserSettings(self)
 		self.__supported_content_types: tuple[ContentType, ...] = self.__get_supported_content_types()
 
 	def export_settings(self, strategy: ExportStrategy = ExportStrategy.Skip) -> ExportResult:
@@ -62,7 +63,7 @@ class ParserOperator:
 			buffer: dict[str, Any] = json.read(self.settings.preset_path)
 			base_settings = dictionary.deep_merge(base_settings, buffer, uniqueness = True)
 
-		return export_package_settings(self.system_objects, self.name, base_settings, strategy)
+		return export_package_settings(self.system_objects, self.configs_directory, self.name, base_settings, strategy)
 
 	def launch(self) -> "BaseSourceOperator":
 		"""
@@ -82,6 +83,31 @@ class ParserOperator:
 			raise TypeError(f"Incorrect type of source operator: {source_operator_type}.")
 
 		return source_operator_type(self)
+
+	@property
+	def configs_directory(self) -> Path:
+		"""
+		Parser configs directory.
+
+		Guarantees that an exists parser configs directory is returned.
+
+		Raises:
+			FileNotFoundError: Non-default directory doesn't exists.
+		"""
+
+		configs_directory: Path = self.system_objects.options.CONFIGS_DIR
+
+		if not configs_directory.exists():
+
+			if configs_directory == DefaultDirectory.CONFIGS.value:
+				configs_directory.mkdir()
+			else:
+				FileNotFoundError(configs_directory)
+
+		parser_configs_directory: Path = self.system_objects.options.CONFIGS_DIR / self.name
+		parser_configs_directory.mkdir(exist_ok = True)
+
+		return parser_configs_directory
 
 	@property
 	def content_types(self) -> tuple[ContentType, ...]:

@@ -147,7 +147,7 @@ class BaseExtension[SO: "BaseSourceOperator", EO: BaseModel = BaseModel]:
 		base_settings: dict = {}
 		settings_paths: tuple[Path, Path] = (
 			Path(str(resources.files(self.package_name))) / "settings" / "settings.json",
-			self.system_objects.options.CONFIGS_DIR / self.source_operator.parser_name / f"{self.name}.json",
+			self.source_operator.parser_operator.configs_directory / f"{self.name}.json",
 		)
 
 		for settings_path in settings_paths:

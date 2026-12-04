@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Annotated, override
+from typing import override
 
 from pydantic_settings import (
 	BaseSettings,
@@ -9,7 +9,7 @@ from pydantic_settings import (
 	SettingsConfigDict,
 )
 
-from dublib.validators import types
+from .enums import DefaultDirectory
 
 class Options(BaseSettings):
 	"""Melon environment options."""
@@ -21,11 +21,11 @@ class Options(BaseSettings):
 		frozen = True,
 	)
 
-	CONFIGS_DIR: Annotated[Path, types.ExistingDirPath] = Path("configs")
+	CONFIGS_DIR: Path = DefaultDirectory.CONFIGS.value
 	DEBUG: bool = False
-	DEFAULT_OUTPUT_DIR: Annotated[Path, types.ExistingDirPath] = Path("output")
+	DEFAULT_OUTPUT_DIR: Path = DefaultDirectory.OUTPUT.value
 	ATOMIC_WRITE: bool = True
-	TEMP_DIR: Annotated[Path, types.ExistingDirPath] = Path("temp")
+	TEMP_DIR: Path = DefaultDirectory.TEMP.value
 	USE_CACHE: bool = True
 
 	@override
@@ -37,7 +37,8 @@ class Options(BaseSettings):
 		env_settings: PydanticBaseSettingsSource,
 		dotenv_settings: PydanticBaseSettingsSource,
 		file_secret_settings: PydanticBaseSettingsSource,
-	) -> tuple[PydanticBaseSettingsSource, ...]:
+		) -> tuple[PydanticBaseSettingsSource, ...]:
+		"""Allow options from `.env` file without prefix, but environment variables only with it."""
 
 		return (
 			init_settings,
