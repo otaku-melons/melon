@@ -3,6 +3,8 @@ from typing import TYPE_CHECKING
 from dublib.functions.data import dictionary
 from dublib.functions.filesystem import json
 
+from ...exceptions.parsers import CustomImportantDirectoryNotFoundError
+from ..options.enums import DefaultDirectory
 from .enums import ExportResult, ExportStrategy
 
 if TYPE_CHECKING:
@@ -62,3 +64,27 @@ def export_package_settings(
 	json.write(storage_path, base_settings, atomic = is_atomic_write)
 
 	return ExportResult.Exported
+
+def get_important_directory(directory: "Path", directory_type: DefaultDirectory) -> "Path":
+	"""
+	If important directory default and not exists, create it.
+
+	Args:
+		directory (Path): Directory path.
+		directory_type (DefaultDirectory): Default directory.
+
+	Returns:
+		Path: Directory path.
+
+	Raises:
+		CustomImportantDirectoryNotFoundError: Non-default directory soesn't exists.
+	"""
+
+	if not directory.exists():
+
+		if directory == directory_type.value:
+			directory.mkdir()
+		else:
+			raise CustomImportantDirectoryNotFoundError(directory)
+
+	return directory

@@ -1,6 +1,8 @@
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
+from ......system_objects.manager.functions import get_important_directory
+from ......system_objects.options.enums import DefaultDirectory
 from ._base import BaseSettingsSection
 
 if TYPE_CHECKING:
@@ -9,22 +11,6 @@ if TYPE_CHECKING:
 
 class Directories(BaseSettingsSection["DirectoriesModel"]):
 	"""Settings section: directories."""
-
-	def __get_default_directory(self, directory_type: Literal["content", "images", "titles"]) -> Path:
-		"""
-		Get path to exists default directory.
-
-		Args:
-			directory_type (Literal["content", "images", "titles"]): Directory type.
-
-		Returns:
-			Path: Path to directory.
-		"""
-
-		directory: Path = self.__system_objects.options.DEFAULT_OUTPUT_DIR / self.__parser_name / directory_type
-		directory.mkdir(exist_ok = True)
-
-		return directory
 
 	def __init__(self, data: "DirectoriesModel", system_objects: "SystemObjects", parser_name: str):
 		"""
@@ -67,3 +53,20 @@ class Directories(BaseSettingsSection["DirectoriesModel"]):
 			return self._data.titles
 
 		return self.__get_default_directory("titles")
+
+	def __get_default_directory(self, directory_type: Literal["content", "images", "titles"]) -> Path:
+		"""
+		Get path to exists default directory.
+
+		Args:
+			directory_type (Literal["content", "images", "titles"]): Directory type.
+
+		Returns:
+			Path: Path to directory.
+		"""
+
+		default_directory: Path = get_important_directory(self.__system_objects.options.DEFAULT_OUTPUT_DIR, DefaultDirectory.OUTPUT)
+		directory: Path = default_directory / self.__parser_name / directory_type
+		directory.mkdir(parents = True, exist_ok = True)
+
+		return directory

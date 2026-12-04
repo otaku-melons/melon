@@ -15,7 +15,7 @@ from ....base.source_operator import BaseSourceOperator
 from ...options.enums import DefaultDirectory
 from ..enums import ExportResult, ExportStrategy
 from ..extensions.manager import ExtensionsManager
-from ..functions import export_package_settings
+from ..functions import export_package_settings, get_important_directory
 
 if TYPE_CHECKING:
 	from importlib.metadata import EntryPoint
@@ -95,16 +95,8 @@ class ParserOperator:
 			FileNotFoundError: Non-default directory doesn't exists.
 		"""
 
-		configs_directory: Path = self.system_objects.options.CONFIGS_DIR
-
-		if not configs_directory.exists():
-
-			if configs_directory == DefaultDirectory.CONFIGS.value:
-				configs_directory.mkdir()
-			else:
-				FileNotFoundError(configs_directory)
-
-		parser_configs_directory: Path = self.system_objects.options.CONFIGS_DIR / self.name
+		configs_directory: Path = get_important_directory(self.system_objects.options.CONFIGS_DIR, DefaultDirectory.CONFIGS)
+		parser_configs_directory: Path = configs_directory / self.name
 		parser_configs_directory.mkdir(exist_ok = True)
 
 		return parser_configs_directory

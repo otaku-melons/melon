@@ -1,7 +1,22 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+	from os import PathLike
+
 	from ..base.parser.enums import ContentType
+
+class CustomImportantDirectoryNotFoundError(Exception):
+	"""Exception: custom important directory not found."""
+
+	def __init__(self, directory: "PathLike[str] | str"):
+		"""
+		Exception: custom important directory not found.
+
+		Args:
+			directory (PathLike[str] | str): Directory path.
+		"""
+
+		super().__init__(directory)
 
 class ManifestError(Exception):
 	"""Исключение: неверное определение манифеста."""

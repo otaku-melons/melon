@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 
 from dublib.functions.filesystem import clear_directory
 
+from ..manager.functions import get_important_directory
+from ..options.enums import DefaultDirectory
 from .shared_data import SharedData
 
 if TYPE_CHECKING:
@@ -30,7 +32,7 @@ class Temper:
 
 		self.__SystemObjects: SystemObjects = system_objects
 
-		self.__TempDirectory = self.__SystemObjects.options.TEMP_DIR
+		self.__TempDirectory = get_important_directory(self.__SystemObjects.options.TEMP_DIR, DefaultDirectory.TEMP)
 		self.__TempDirectory.mkdir(exist_ok = True)
 
 	def clear_parser_temp(self, parser_name: str, whitelist: Sequence[str] | None = ("collections", "shared")):
