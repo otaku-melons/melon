@@ -354,6 +354,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 
 		return self._parser_operator.temp_directory
 
+	# OVERRIDABLE
 	def _authorize(self):
 		"""
 		It is executed after `_initialize_requestor()` and wrapped to catch `TokenExpiredError` exceptions.
@@ -363,6 +364,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 
 		pass
 
+	# OVERRIDABLE
 	def _collect_slugs(self, period: int | None = None, filters: str | None = None, pages: int | None = None) -> "Sequence[str]":  # noqa: ARG002
 		"""
 		Collect slugs by parameters.
@@ -523,7 +525,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 			bool | None: Title existing status or `None` if unable check.
 		"""
 
-		return None
+		return
 
 	# OVERRIDABLE
 	def _post_init(self):

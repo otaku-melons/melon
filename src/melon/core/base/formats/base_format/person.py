@@ -11,30 +11,6 @@ if TYPE_CHECKING:
 class Person:
 	"""Person data."""
 
-	@property
-	def name(self) -> str:
-		"""Name."""
-
-		return self.__data["name"]
-
-	@property
-	def another_names(self) -> tuple[str, ...]:
-		"""Alternative names"""
-
-		return self.__data["another_names"]
-
-	@property
-	def images(self) -> tuple["ImageData", ...]:
-		"""Images."""
-
-		return tuple(self.__images)
-
-	@property
-	def description(self) -> tuple["Paragraph", ...]:
-		"""Description."""
-
-		return self.__description
-
 	def __init__(self, name: str):
 		"""
 		Person data.
@@ -111,6 +87,17 @@ class Person:
 
 		return False
 
+	def set_another_names(self, another_names: "Sequence[str]"):
+		"""
+		Set another names.
+
+		Args:
+			another_names (Sequence[str]): Another names.
+		"""
+
+		for name in another_names:
+			self.add_another_name(name)
+
 	def set_description(self, description: "Paragraph | Sequence[Paragraph] | None"):
 		"""
 		Set person description.
@@ -145,3 +132,27 @@ class Person:
 			images_list.append(image.to_dict(sizing))
 
 		return buffer
+
+	@property
+	def name(self) -> str:
+		"""Name."""
+
+		return self.__data["name"]
+
+	@property
+	def another_names(self) -> tuple[str, ...]:
+		"""Alternative names"""
+
+		return self.__data["another_names"]
+
+	@property
+	def images(self) -> tuple["ImageData", ...]:
+		"""Images."""
+
+		return tuple(self.__images)
+
+	@property
+	def description(self) -> tuple["Paragraph", ...]:
+		"""Description."""
+
+		return self.__description

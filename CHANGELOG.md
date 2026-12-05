@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.9]
 
 ### ✨ Added
+- Set several another names at once for person.
 - Images migration if used descriptive file name changed.
 - Option for skipping empty titles saving.
 
