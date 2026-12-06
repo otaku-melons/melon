@@ -7,8 +7,8 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter
 from dublib.functions.data import dictionary
 from dublib.functions.filesystem import json
 
-from .models import SettingsModel
-from .sections import Common, Directories, Filters, Network
+from .models import Common, SettingsModel
+from .sections import Directories, Filters, Network
 
 if TYPE_CHECKING:
 	from .....system_objects import SystemObjects
@@ -55,7 +55,6 @@ class ParserSettings[T: BaseModel]:
 
 		self.__data: SettingsModel = self.__adapter.validate_python(raw_settings)
 
-		self.__common: Common = Common(self.__data.common)
 		self.__directories = Directories(self.__data.directories, self.__system_objects, self.__parser_name)
 		self.__filters = Filters(self.__data.filters)
 		self.__network: Network = Network(self.__data.network)
@@ -66,7 +65,7 @@ class ParserSettings[T: BaseModel]:
 	def common(self) -> Common:
 		"""Settings section: common."""
 
-		return self.__common
+		return self.__data.common
 
 	@property
 	def custom(self) -> T:

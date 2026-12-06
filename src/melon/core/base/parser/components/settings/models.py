@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from pydantic import BaseModel
+from pydantic.dataclasses import dataclass
 
 from dublib.validators import types
 
@@ -12,8 +13,9 @@ class DirectoriesModel(BaseModel):
 	images: Annotated[Path, types.ExistingDirPath] | None = None
 	titles: Annotated[Path, types.ExistingDirPath] | None = None
 
-class CommonModel(BaseModel):
-	"""Common model."""
+@dataclass(frozen = True)
+class Common:
+	"""Common options."""
 
 	only_best_image: bool = True
 	pretty: bool = True
@@ -57,7 +59,7 @@ class SettingsModel(BaseModel):
 	"""Settings model."""
 
 	directories: DirectoriesModel = DirectoriesModel()
-	common: CommonModel = CommonModel()
+	common: Common = Common()
 	network: NetworkModel = NetworkModel()
 	filters: FiltersModel = FiltersModel()
 	custom: dict[str, Any] = {}
