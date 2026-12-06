@@ -280,6 +280,7 @@ class BaseTitleData[C: "BaseChapter"](ABC):
 		"""
 
 		self._clear_root_list("covers")
+		self._covers.clear()
 
 		for cover in covers:
 			self.add_cover(cover)

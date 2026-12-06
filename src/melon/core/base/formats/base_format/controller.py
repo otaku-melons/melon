@@ -17,6 +17,7 @@ from .enums import By
 from .structs import SavingResult
 
 if TYPE_CHECKING:
+	from collections.abc import Sequence
 	from os import PathLike
 
 	from pydantic import BaseModel
@@ -24,12 +25,20 @@ if TYPE_CHECKING:
 	from ....system_objects.temper.journal import Journal
 	from ...parser import BaseParser
 	from ...source_operator import BaseSourceOperator
+	from ...structs.image import ImageData
 	from .data import BaseTitleData
 
 class BaseTitleController[TD: "BaseTitleData"](ABC):
 	"""Base title controller."""
 
 	def __init__(self, parser: "BaseParser", slug: str):
+		"""
+		Base title controller.
+
+		Args:
+			parser (BaseParser): Parser.
+			slug (str): Title slug.
+		"""
 
 		self._parser: BaseParser[BaseSourceOperator, BaseModel, BaseTitleController] = parser
 		self._slug: str = slug
@@ -157,12 +166,13 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 
 	def save(self, sorting: bool = False) -> SavingResult:
 		"""
-		Сохраняет данные тайтла в локальный файл JSON.
+		Save title data into descriptive file.
 
-		:param sorting: Указывает, нужно ли провести сортировку глав на основе их нумерации.
-		:type sorting: bool
-		:return: Результат сохранения тайтла.
-		:rtype: SavingResult
+		Args:
+			sorting (bool): Condition: is chapters must be sorted by numeration.
+
+		Returns:
+			SavingResult: Saving result.
 		"""
 
 		chapters_count: int = self.chapters_count
@@ -181,6 +191,7 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 			)
 
 		self._sort_attributes()
+		self._sort_metadata_images()
 		data: dict[str, Any] = self._data.to_dict(sorting)
 
 		is_local_file_equal: bool = self._is_local_file_equal(data)
@@ -352,6 +363,24 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 
 		pass
 
+	def _generate_sorting_value(self, image: "ImageData") -> tuple[bool, int]:
+		"""
+		Generate images sorting value.
+
+		Args:
+			image (ImageData): Image data.
+
+		Returns:
+			tuple[bool, int]: Sorting value.
+		"""
+
+		if image.resolution is None:
+			return (False, 0)
+
+		area: int = image.resolution.width * image.resolution.height
+
+		return (True, area)
+
 	def _is_local_file_equal(self, data: dict) -> bool:
 		"""
 		Проверяет, идентичны ли данные тайтла локальным данным.
@@ -364,8 +393,6 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 
 		if not self.path.exists():
 			return False
-
-		json.write("test.json", data)
 
 		try:
 			local_hash = hashlib.sha256(orjson.dumps(json.read(self.path)))
@@ -539,6 +566,38 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 		self._data.set_persons(
 			sorted(self._data.perons, key = lambda person: person.name),
 		)
+
+	def _sort_images(self, images: "Sequence[ImageData]") -> tuple["ImageData", ...]:
+		"""
+		Sort images by sizes.
+
+		If `only_best_image` parser option enabled, only best image will be saved.
+
+		Args:
+			images (Sequence[ImageData]): Images to sort.
+
+		Returns:
+			tuple[ImageData, ...]: Sorted images.
+		"""
+
+		sorted_covers: tuple[ImageData, ...] = tuple(sorted(
+			images,
+			key = self._generate_sorting_value,
+			reverse = True,
+		))
+
+		if sorted_covers and self.parser.settings.common.only_best_image:
+			sorted_covers = sorted_covers[:1]
+
+		return sorted_covers
+
+	def _sort_metadata_images(self):
+		"""Sort metadata images."""
+		input(self._sort_images(self.data.covers))
+		self.data.set_covers(self._sort_images(self.data.covers))
+
+		for person in self.data.perons:
+			person.set_images(self._sort_images(person.images))
 
 	def _try_read_json(self, file: "PathLike[str] | str") -> dict | None:
 		"""

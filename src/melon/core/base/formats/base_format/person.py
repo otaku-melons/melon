@@ -112,6 +112,19 @@ class Person:
 
 		self.__description = to_sequence(description)
 
+	def set_images(self, images: "Sequence[ImageData]"):
+		"""
+		Set images.
+
+		Args:
+			images (Sequence[ImageData]): Images.
+		"""
+
+		self.__images.clear()
+
+		for image in images:
+			self.add_image(image)
+
 	def to_dict(self, sizing: bool = True) -> dict:
 		"""
 		Generate dictionary representation of data.
