@@ -4,7 +4,7 @@ import shutil
 from abc import ABC, abstractmethod
 from json import JSONDecodeError
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal
 
 import orjson
 
@@ -96,34 +96,36 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 		if not data:
 			return 0
 
-		#---> Слияние размеров обложек.
+		#---> Merge covers sizes.
 		#==========================================================================================#
-		CoversData: list[dict] = data["covers"]
+		covers: list[dict] = data["covers"]
 
-		for CoverData in CoversData:
-			Link = CoverData["link"]
-			TargetCover = self._data.find_cover(Link)
+		for cover in covers:
+			link: str = cover["link"]
+			target_cover = self._data.find_cover(link)
 
-			if TargetCover:
-				TargetCover.create_resolution(CoverData.get("width"), CoverData.get("height"))
+			if target_cover:
+				target_cover.create_resolution(cover.get("width"), cover.get("height"))
 
-		#---> Слияние размеров портретов персонажей.
+		#---> Merge persons images sizes.
 		#==========================================================================================#
-		PersonsData: list[dict] | None = data.get("persons")
+		persons: list[dict] | None = data.get("persons")
 
-		if PersonsData:
-			for PersonData in PersonsData:
-				PersonObject = self._data.find_person(PersonData["name"])
-				if not PersonObject: continue
+		if persons:
+			for person in persons:
+				target_person = self._data.find_person(person["name"])
+				if not target_person: continue
 
-				for CurrentImage in cast("list[dict]", PersonData["images"]):
-					Link = CurrentImage["link"]
-					TargetImage = PersonObject.find_image(Link)
+				images: list[dict] = person["images"]
 
-					if TargetImage:
-						TargetImage.create_resolution(CurrentImage.get("width"), CurrentImage.get("height"))
+				for image in images:
+					link: str = image["link"]
+					target_image = target_person.find_image(link)
 
-		#---> Слияние контента глав.
+					if target_image:
+						target_image.create_resolution(image.get("width"), image.get("height"))
+
+		#---> Merge chapters content.
 		#==========================================================================================#
 		content: dict[str, dict] = data["content"]
 		merged_chapters_count: int = 0
