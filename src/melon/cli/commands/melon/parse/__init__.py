@@ -223,7 +223,6 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		script_entry_point: Path = parameters.required_parser.configs_directory / "classificator" / "main.mcs"
 
 		if not script_entry_point.exists():
-			self.printer.debug("No classification script found.")
 			return
 
 		reader = Reader(script_entry_point)

@@ -15,6 +15,12 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Images migration if used descriptive file name changed.
 - Option for skipping empty titles saving.
 
+### 🎨 Changed
+- Chapter merged only if has content.
+
+### 🐛 Fixed
+- Excessive chapter data merging.
+
 ## [1.0.0-rc.8] - 2026-12-04
 
 ### ✨ Added

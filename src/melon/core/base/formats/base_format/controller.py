@@ -125,20 +125,20 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 
 		#---> Слияние контента глав.
 		#==========================================================================================#
-		ContentData: dict[str, dict] = data["content"]
-		MergedChaptersCount: int = 0
+		content: dict[str, dict] = data["content"]
+		merged_chapters_count: int = 0
 
-		for BranchKey in ContentData.keys():
-			for ChapterData in ContentData[BranchKey]:
-				ChapterID = int(ChapterData["id"])
+		for branch_id in content.keys():
+			for chapter_data in content[branch_id]:
+				chapter_id: int = int(chapter_data["id"])
 
-				SearchResult = self._data.find_chapter(ChapterID)
+				search_result = self._data.find_chapter(chapter_id)
 
-				if SearchResult and SearchResult.chapter.is_empty:
-					SearchResult.chapter.from_dict(ChapterData)
-					MergedChaptersCount += 1
+				if search_result and search_result.chapter.is_empty:
+					if search_result.chapter.content_from_dict(chapter_data):
+						merged_chapters_count += 1
 
-		return MergedChaptersCount
+		return merged_chapters_count
 
 	def remove_images_type_directory(self, images_type: ImageType):
 		"""
@@ -363,11 +363,13 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 		if not self.path.exists():
 			return False
 
+		json.write("test.json", data)
+
 		try:
 			local_hash = hashlib.sha256(orjson.dumps(json.read(self.path)))
 			memore_hash = hashlib.sha256(orjson.dumps(data))
 
-		except orjson.JSONDecodeError:
+		except JSONDecodeError:
 			return False
 
 		return local_hash.hexdigest() == memore_hash.hexdigest()

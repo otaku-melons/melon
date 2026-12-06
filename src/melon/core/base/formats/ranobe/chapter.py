@@ -87,6 +87,21 @@ class Chapter(BaseChapter):
 		self.__images.clear()
 
 	@override
+	def _content_from_dict(self, data: dict):
+		"""
+		Parse chapter dictionary from descriptive file and fill only content.
+
+		Args:
+			data (dict): Chapter data.
+		"""
+
+		footnotes: tuple[Footnote, ...] = self._parser.title.html_interpreter.interpret_footnotes(data["footnotes"])
+		lines: list[str] = data["paragraphs"]
+		elements = self._parser.title.html_interpreter.interpret_lines(lines, footnotes)
+
+		self.set_elements(elements)
+
+	@override
 	def _from_dict(self, data: dict):
 		"""
 		Parse chapter dictionary from descriptive file and fill instance attributes.
@@ -96,12 +111,7 @@ class Chapter(BaseChapter):
 		"""
 
 		self._data = self._data | data
-
-		footnotes: tuple[Footnote, ...] = self._parser.title.html_interpreter.interpret_footnotes(self._data["footnotes"])
-		lines: list[str] = self._data["paragraphs"]
-		elements = self._parser.title.html_interpreter.interpret_lines(lines, footnotes)
-
-		self.set_elements(elements)
+		self._content_from_dict(data)
 
 	@override
 	def _get_chapter_images(self) -> "Sequence[ImageData]":

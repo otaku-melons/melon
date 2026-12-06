@@ -56,6 +56,17 @@ class Chapter(BaseChapter):
 		self.__slides.clear()
 
 	@override
+	def _content_from_dict(self, data: dict):
+		"""
+		Parse chapter dictionary from descriptive file and fill only content.
+
+		Args:
+			data (dict): Chapter data.
+		"""
+
+		self.__slides = self.__parse_slides(data["slides"])
+
+	@override
 	def _from_dict(self, data: dict):
 		"""
 		Parse chapter dictionary from descriptive file and fill instance attributes.
@@ -65,8 +76,7 @@ class Chapter(BaseChapter):
 		"""
 
 		self._data = self._data | data
-
-		self.__slides = self.__parse_slides(self._data["slides"])
+		self._content_from_dict(data)
 
 	@override
 	def _get_chapter_images(self) -> "Sequence[ImageData]":

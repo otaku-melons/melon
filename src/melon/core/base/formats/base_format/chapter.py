@@ -169,6 +169,21 @@ class BaseChapter(ABC):
 		self._clear_content()
 		self.extra_data.clear()
 
+	def content_from_dict(self, data: dict) -> bool:
+		"""
+		Parse content from chapter dictionary.
+
+		Args:
+			data (dict): Chapter dictionary.
+
+		Returns:
+			bool: `True` if content merged.
+		"""
+
+		self._content_from_dict(data)
+
+		return not self.is_empty
+
 	def from_dict(self, data: dict):
 		"""
 		Parse data from chapter dictionary.
@@ -225,8 +240,8 @@ class BaseChapter(ABC):
 		:type workers: Sequence[str]
 		"""
 
-		for Worker in workers:
-			self.add_worker(Worker)
+		for worker in workers:
+			self.add_worker(worker)
 
 	def set_slug(self, slug: str | None):
 		"""
@@ -318,6 +333,17 @@ class BaseChapter(ABC):
 	@abstractmethod
 	def _clear_content(self):
 		"""Clear chapter content."""
+
+		pass
+
+	@abstractmethod
+	def _content_from_dict(self, data: dict):
+		"""
+		Parse chapter dictionary from descriptive file and fill only content.
+
+		Args:
+			data (dict): Chapter data.
+		"""
 
 		pass
 
