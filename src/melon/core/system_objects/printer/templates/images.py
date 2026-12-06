@@ -69,7 +69,7 @@ class ImagesTemplates(_BaseTemplatesSection):
 		"""
 
 		ImageType: str = "" if image_type is None else f" {image_type.name.lower()}"
-		self.printer.emit(f"Downloading{ImageType} \"{filename}\"… ", flush = True, end_line = False)
+		self.printer.emit(f"Downloading{ImageType} image \"{filename}\"… ", flush = True, end_line = False)
 
 		return ImageDownloadingFuture(self.printer)
 

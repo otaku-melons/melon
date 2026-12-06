@@ -152,12 +152,13 @@ class Cutter:
 
 	def get_templates_from_directory(self, directory: Path) -> tuple[Path, ...]:
 		"""
-		Получает пути к шаблонам во временной директории парсера: `{TEMP_DIR}/{PARSER}/cutter`.
+		Scan files from directory.
 
-		:param directory: Путь к директории шаблонов.
-		:type directory: Path
-		:return: последовательность путей.
-		:rtype: tuple[Path, ...]
+		Args:
+			directory (Path): Directory.
+
+		Returns:
+			tuple[Path, ...]: Templates files paths.
 		"""
 
 		if not directory.exists():

@@ -4,12 +4,14 @@ from typing import TYPE_CHECKING, override
 
 from dublib.validators import ValidableType
 
+from ....utils.cutter import Cutter
 from ...base.templates import T_ForceModeRequired, T_SingleParserRequired
 from ._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
 
+	from ....core.system_objects.manager.parsers.operator import ParserOperator
 	from ...base.structs import PreparedData
 
 @dataclass(frozen = True)
@@ -20,6 +22,7 @@ class Parameters(T_ForceModeRequired, T_SingleParserRequired):
 	directory: Path | None
 	full_name: str | None
 	name: str | None
+	is_cut: bool
 
 class CommandProcessor(CommandProcessorTemplate[Parameters]):
 	"""Command processor."""
@@ -47,6 +50,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 
 		self._add_force_mode_flag()
 
+		model.base.add_flag("-no-cut", description = "Disable segments cut.")
 		model.base.add_key("--dir", value_type = ValidableType.ExistingDirPath, description = "Output directory.")
 
 		return model
@@ -82,6 +86,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			directory = entity.get_key_value("--dir", expected_type = Path),
 			full_name = entity.get_key_value("--fullname", expected_type = str),
 			name = entity.get_key_value("--name", expected_type = str),
+			is_cut = not entity.check_flag("-no-cut"),
 		)
 
 	@override
@@ -103,7 +108,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			is_full_filename = bool(parameters.full_name),
 		)
 
-		Future = self.printer.templates.images.start_downloading(filename)
+		future = self.printer.templates.images.start_downloading(filename)
 
 		result = source_operator.download_image(
 			url = parameters.link,
@@ -113,4 +118,27 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			force_mode = parameters.force_mode,
 		)
 
-		Future.result(result, show_path = True)
+		future.result(result, show_path = True)
+
+		if parameters.is_cut and result.path:
+			self.__cut_image(parameters.required_parser, result.path)
+
+	def __cut_image(self, parser_operator: "ParserOperator", image: Path):
+		"""
+		Cut images segments.
+
+		Args:
+			parser_operator (ParserOperator): Parser operator.
+			image (Path): Path to image.
+		"""
+
+		cutter = Cutter(self.system_objects)
+		templates: tuple[Path, ...] = cutter.get_templates_from_directory(parser_operator.configs_directory / "cutter")
+
+		if not templates:
+			return
+
+		segments_removed: int = cutter.clean_image(image, templates)
+
+		if segments_removed:
+			self.printer.emit(f"Segments cut from image: {segments_removed}.")
