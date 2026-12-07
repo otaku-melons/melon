@@ -593,7 +593,7 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 
 	def _sort_metadata_images(self):
 		"""Sort metadata images."""
-		input(self._sort_images(self.data.covers))
+
 		self.data.set_covers(self._sort_images(self.data.covers))
 
 		for person in self.data.perons:
