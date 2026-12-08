@@ -12,6 +12,7 @@ from .interpreter.enums import Action
 from .interpreter.structs import ClassifiedAttribute
 from .parser import Parser
 from .parser.enums import Flag
+from .reader import Reader
 from .validator import Validator
 from .validator.structs import ValidationMessage
 
@@ -19,21 +20,20 @@ if TYPE_CHECKING:
 	from collections.abc import Sequence
 
 	from ...core.base.formats.base_format.data import BaseTitleData
-	from .reader import Reader
 	from .reader.structs import ExecutableLine
 
 class Classificator:
 	"""Attributes classificator."""
 
-	def __init__(self, reader: "Reader"):
+	def __init__(self, entry_point: Path):
 		"""
 		Attributes classificator.
 
 		Args:
-			entry_point (PathLike[str] | str): Script entry point.
+			entry_point (Path): Script entry point.
 		"""
 
-		self.__reader: Reader = reader
+		self.__reader: Reader = Reader(entry_point)
 
 		self.__parser: Parser = Parser()
 		self.__interpreter: Interpreter = Interpreter(self.__reader, self.__parser)

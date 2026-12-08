@@ -44,7 +44,6 @@ class Interpreter:
 
 		for line in self.reader.lines:
 
-			# TODO: Cut options from script lines.
 			if line.value.startswith("!"):
 				continue
 

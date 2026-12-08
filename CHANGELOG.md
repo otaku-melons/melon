@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.9]
 
 ### ✨ Added
+- Full classificator script validation before processing run.
 - Store only best image parser option.
 - Using cutter to process downloaded via `melon get` command images.
 - Set several another names at once for person.
