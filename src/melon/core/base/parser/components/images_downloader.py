@@ -244,7 +244,7 @@ class ImagesDownloader:
 			data.set_resolution(result.resolution)
 
 		if result.path:
-			data.set_file_path(relative_directory)
+			data.set_file_path(relative_directory / result.path)
 
 		return result
 
