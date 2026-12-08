@@ -64,8 +64,8 @@ class ChapterHeaderParser:
 		name: str | None = self.__extract_chapter_name(header, volume, number, chapter_type)
 
 		return HeaderData(
-			volume = volume,
-			number = number,
+			volume = self.__str_to_number(volume),
+			number = self.__str_to_number(number),
 			name = name,
 			chapter_type = chapter_type,
 		)
@@ -207,3 +207,19 @@ class ChapterHeaderParser:
 			header = f"…{header}"
 
 		return header
+
+	def __str_to_number(self, number: str | None) -> float | int | None:
+		"""
+		Convert string number to integer or float.
+
+		Args:
+			number (str | None): Number to convert.
+
+		Returns:
+			float | int: Conversion result.
+		"""
+
+		if not number:
+			return
+
+		return float(number) if "." in number else int(number)
