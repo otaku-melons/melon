@@ -693,7 +693,7 @@ class BaseTitleData[C: "BaseChapter"](ABC):
 		for branch in self._branches.values():
 			if branch_id and branch_id == branch.id or not branch_id:
 				if sorting: branch.sort()
-				self._data["content"][str(branch.id)] = branch.to_list()
+				self._data["content"][str(branch.id)] = branch.to_tuple()
 				if branch_id: break
 
 	def _build_covers(self):

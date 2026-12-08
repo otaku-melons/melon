@@ -1,159 +1,156 @@
 from abc import ABC
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from .....core import exceptions
-from .chapter import BaseChapter
+
+if TYPE_CHECKING:
+	from .chapter import BaseChapter
 
 class Branch(ABC):
-	"""Ветвь контента."""
-
-	#==========================================================================================#
-	# >>>>> PROPERTIES <<<<< #
-	#==========================================================================================#
-
-	@property
-	def chapters(self) -> tuple[BaseChapter, ...]:
-		"""Последовательность глав."""
-
-		return tuple(self._Chapters.values())
-
-	@property
-	def chapters_count(self) -> int:
-		"""Количество глав."""
-
-		return len(self._Chapters.values())
-
-	@property
-	def empty_chapters_count(self) -> int:
-		"""Количество глав без контента."""
-
-		return sum(1 for CurrentChapter in self._Chapters.values() if CurrentChapter.is_empty)
-
-	@property
-	def id(self) -> int:
-		"""Уникальный идентификатор ветви."""
-
-		return self._ID
-
-	#==========================================================================================#
-	# >>>>> PROTECTED METHODS <<<<< #
-	#==========================================================================================#
-
-	def _from_sequence(self, chapters: Sequence[BaseChapter]) -> dict[int, BaseChapter]:
-		"""
-		Преобразует последовательность глав в словарь.
-
-		:param chapters: Последовательность глав.
-		:type chapters: Sequence[BaseChapter]
-		:return: Словарь глав.
-		:rtype: dict[int, BaseChapter]
-		"""
-
-		return {CurrentChapter.id: CurrentChapter for CurrentChapter in chapters}
-
-	#==========================================================================================#
-	# >>>>> PUBLIC METHODS <<<<< #
-	#==========================================================================================#
+	"""Content branch."""
 
 	def __init__(self, branch_id: int):
 		"""
-		Ветвь контента.
+		Content branch.
 
-		:param branch_id: ID ветви.
-		:type branch_id: int
+		Args:
+			branch_id (int): Branch ID.
 		"""
 
-		self._ID = branch_id
-		self._Chapters: dict[int, BaseChapter] = {}
+		self.__id: int = branch_id
+		self.__chapters: dict[int, BaseChapter] = {}
 
-	def add_chapter(self, chapter: BaseChapter):
+	def add_chapter(self, chapter: "BaseChapter"):
 		"""
-		Добавляет главу в ветвь. Если глава с таким ID уже существует, добавление не происходит.
+		Add chapter.
 
-		:param chapter: Данные главы.
-		:type chapter: BaseChapter
-		:raises ParsingError: Выбрасывается при отсутствии у добавляемой главы ID.
-		"""
+		Args:
+			chapter (BaseChapter): Chapter.
 
-		if chapter.id is None:
-			raise exceptions.parsing.ParsingError("Chapter must have unique ID.")
-
-		if chapter.id in tuple(Value.id for Value in self._Chapters.values()):
-			return
-
-		self._Chapters[chapter.id] = chapter
-
-	def get_chapter_by_id(self, chapter_id: int) -> BaseChapter:
-		"""
-		Возвращает главу по её уникальному идентификатору.
-
-		:param chapter_id: ID главы.
-		:type id: int
-		:return: Глава.
-		:rtype: BaseChapter
-		:raises KeyError: Глава не найдена.
+		Returns:
+			Description.
 		"""
 
-		return self._Chapters[chapter_id]
+		if chapter.id in self.__chapters:
+			raise exceptions.parsing.ParsingError(f"Chapters ID must be unique. {chapter.id} already in branch.")
+
+		self.__chapters[chapter.id] = chapter
+
+	def get_chapter_by_id(self, chapter_id: int) -> "BaseChapter | None":
+		"""
+		Get chapter by ID.
+
+		Args:
+			chapter_id (int): Chapter ID.
+
+		Returns:
+			BaseChapter | None: Chapter or `None` if not found.
+		"""
+
+		return self.__chapters.get(chapter_id)
 
 	def has_chapter(self, chapter_id: int) -> bool:
 		"""
-		Проверяет, содержится ли глава с таким ID в ветви.
+		check is branch has chapter.
 
-		:param chapter_id: ID главы.
-		:type id: int
-		:return: Возвращает `True`, если глава с таким ID присутствует.
-		:rtype: bool
+		Args:
+			chapter_id (int): Chapter ID.
+
+		Returns:
+			bool: `True` if chapter in branch.
 		"""
 
-		return chapter_id in self._Chapters
+		return chapter_id in self.__chapters
 
-	def remove_chapter(self, chapter_id: int):
+	def remove_chapter(self, chapter_id: int) -> bool:
 		"""
-		Удаляет главу из ветви.
+		Remove chapter.
 
-		:param chapter_id: ID главы.
-		:type id: int
-		:raises KeyError: Глава не найдена.
-		"""
+		Args:
+			chapter_id (int): Chapter ID.
 
-		del self._Chapters[chapter_id]
-
-	def replace_chapter_by_id(self, chapter: BaseChapter, chapter_id: int):
-		"""
-		Заменяет главу в ветви по её ID.
-
-		:param chapter: Новая глава.
-		:type chapter: BaseChapter
-		:param id: ID заменяемой главы.
-		:type id: int
-		:raises KeyError: Глава не найдена.
+		Returns:
+			bool: `True` if chapter removed.
 		"""
 
-		self.get_chapter_by_id(chapter_id)
-		self._Chapters[chapter_id] = chapter
+		if self.has_chapter(chapter_id):
+			del self.__chapters[chapter_id]
+			return True
+
+		return False
+
+	def replace_chapter(self, chapter: "BaseChapter", chapter_id: int):
+		"""
+		Replace chapter.
+
+		Args:
+			chapter (BaseChapter): Chapter.
+			chapter_id (int): Chapter ID.
+
+		Raises:
+			ChapterNotFoundError: Chapter not found.
+		"""
+
+		if not self.has_chapter(chapter_id):
+			raise exceptions.parsing.ChapterNotFoundError(chapter_id)
+
+		self.__chapters[chapter_id] = chapter
 
 	def reverse(self):
-		"""Инвертирует порядок глав в ветви."""
+		"""Reverse chapter order."""
 
-		self._Chapters = self._from_sequence(tuple(reversed(self._Chapters.values())))
+		self.__chapters = self._from_sequence(tuple(reversed(self.__chapters.values())))
 
 	def sort(self):
-		"""
-		По умолчанию помещает главы в порядке возрастания их нумерации.
+		"""Sort chapters by numbering."""
 
-		Переопределите данный метод для использования иных алгоритмов сортировки.
-		"""
-
-		self._Chapters = self._from_sequence(sorted(
-			self._Chapters.values(),
-			key = lambda Value: (
-				list(map(int, Value.volume.split(".") if Value.volume else "")),
-				list(map(int, Value.number.split(".") if Value.number else "")),
+		self.__chapters = self._from_sequence(sorted(
+			self.chapters,
+			key = lambda chapter: (
+				float(chapter.volume or 0),
+				float(chapter.number or 0),
 			),
 		))
 
-	def to_list(self) -> list[dict]:
-		"""Возвращает список словарей данных глав, принадлежащих текущей ветви."""
+	def to_tuple(self) -> tuple[dict, ...]:
+		"""Get dictionary representations of chapters."""
 
-		return [chapter.to_dict() for chapter in self._Chapters.values()]
+		return tuple(chapter.to_dict() for chapter in self.chapters)
+
+	@property
+	def chapters(self) -> tuple["BaseChapter", ...]:
+		"""Chapters."""
+
+		return tuple(self.__chapters.values())
+
+	@property
+	def chapters_count(self) -> int:
+		"""Chapters count."""
+
+		return len(self.__chapters.values())
+
+	@property
+	def empty_chapters_count(self) -> int:
+		"""E,pty chapters count."""
+
+		return sum(1 for chapter in self.__chapters.values() if chapter.is_empty)
+
+	@property
+	def id(self) -> int:
+		"""Branch ID."""
+
+		return self.__id
+
+	def _from_sequence(self, chapters: Sequence["BaseChapter"]) -> dict[int, "BaseChapter"]:
+		"""
+		Make dictionary from branches sequence.
+
+		Args:
+			chapters (Sequence[BaseChapter]): Chapters.
+
+		Returns:
+			dict[int, BaseChapter]: Dictionary in which key is chapter ID and value is chapter.
+		"""
+
+		return {CurrentChapter.id: CurrentChapter for CurrentChapter in chapters}

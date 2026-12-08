@@ -10,10 +10,6 @@ if TYPE_CHECKING:
 	from .parser import BaseParser
 	from .source_operator import BaseSourceOperator
 
-#==========================================================================================#
-# >>>>> БАЗОВЫЙ СБОРЩИК <<<<< #
-#==========================================================================================#
-
 class BaseBuilder:
 	"""Базовый сборщик."""
 
@@ -37,8 +33,8 @@ class BaseBuilder:
 			# "vol_word": self._WordsDictionary.volume.title() if self._WordsDictionary and self._WordsDictionary.volume else "",
 			"id": str(chapter.id),
 			"name": chapter.name or "",
-			"ch_number": chapter.number or "",
-			"vol_number": chapter.volume or "",
+			"ch_number": str(chapter.number) if chapter.number is not None else "",
+			"vol_number": str(chapter.volume) if chapter.volume is not None else "",
 			"separator": ". " if chapter.name else "",
 		}
 

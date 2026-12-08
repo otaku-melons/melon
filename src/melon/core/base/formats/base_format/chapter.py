@@ -222,15 +222,15 @@ class BaseChapter(ABC):
 
 			self._data["name"] = name
 
-	def set_number(self, number: float | int | str | None):
+	def set_number(self, number: float | int | None):
 		"""
 		Set chapter number. Number should be in `x.y.z` format.
 
 		Args:
-			number (float | int | str | None): Chapter number.
+			number (float | int | None): Chapter number.
 		"""
 
-		self._data["number"] = self._pretty_number(number)
+		self._data["number"] = number
 
 	def set_workers(self, workers: "Sequence[str]"):
 		"""
@@ -253,15 +253,15 @@ class BaseChapter(ABC):
 
 		self._data["slug"] = slug
 
-	def set_volume(self, volume: float | int | str | None):
+	def set_volume(self, volume: float | int | None):
 		"""
 		Задаёт номер тома, к которому принадлежит глава.
 
 		:param volume: Номер тома.
-		:type volume: float | int | str | None
+		:type volume: float | int | None
 		"""
 
-		self._data["volume"] = self._pretty_number(volume)
+		self._data["volume"] = volume
 
 	def to_dict(self) -> dict:
 		"""Возвращает копию словаря данных главы."""
@@ -289,13 +289,13 @@ class BaseChapter(ABC):
 		return self._data["slug"]
 
 	@property
-	def volume(self) -> str | None:
+	def volume(self) -> float | int | None:
 		"""Volume number."""
 
 		return self._data["volume"]
 
 	@property
-	def number(self) -> str | None:
+	def number(self) -> float | int | None:
 		"""Chapter number."""
 
 		return self._data["number"]
@@ -410,30 +410,3 @@ class BaseChapter(ABC):
 		name = remove_recurring_substrings(name, " ")
 
 		return name.rstrip(":.")
-
-	def _pretty_number(self, number: float | int | str | None) -> str | None:
-		"""
-		Convert raw chapter number into valid value.
-
-		Args:
-			number (float | int | str | None): Raw chapter number.
-
-		Returns:
-			str | None: Converted chapter number in `x.y.z` format.
-		"""
-
-		if number is None:
-			return
-
-		if isinstance(number, str):
-			number = number.strip()
-		else:
-			number = str(number)
-
-		if "-" in number:
-			number = number.split("-")[0]
-
-		number = number.strip("\t .\n")
-		number = zerotify(number)
-
-		return number

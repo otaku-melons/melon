@@ -19,6 +19,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 
 ### 🎨 Changed
 - Chapter merged only if has content.
+- Chapters numbering migrated to `float | int` types, `str` denied.
 
 ### 🐛 Fixed
 - Excessive chapter data merging.
