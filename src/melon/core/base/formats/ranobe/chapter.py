@@ -76,7 +76,9 @@ class Chapter(BaseChapter):
 	def type(self) -> ChapterType | None:
 		"""Chapter type."""
 
-		return ChapterType(self._data["type"])
+		value: str | None = self._data["type"]
+
+		return ChapterType(value) if value else None
 
 	@override
 	def _clear_content(self):

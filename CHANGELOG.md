@@ -23,6 +23,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Chapters numbering migrated to `float | int` types, `str` denied.
 
 ### 🐛 Fixed
+- Chapter type property parsing if `None`.
 - Excessive chapter data merging.
 
 ## [1.0.0-rc.8] - 2026-12-04
