@@ -4,13 +4,14 @@ from typing import TYPE_CHECKING
 from dublib.cli.messages.types import MessageType
 
 from ....core.exceptions.utils.classificator import ClassificationError
-from ..enums import Directive, Flag
 from ..parser import Parser
-from .structs import ValidationData, ValidationMessage
+from ..parser.enums import Flag
+from ..validator.enums import Directive
+from .structs import MutationRawData, ValidationData, ValidationMessage
 
 if TYPE_CHECKING:
 	from ..reader import Reader
-	from ..structs import ExecutableLine
+	from ..reader.structs import ExecutableLine
 
 class Validator:
 	"""Script validator."""
@@ -72,18 +73,15 @@ class Validator:
 			tuple[ValidationMessage, ...]: Validation messages.
 		"""
 
-		if reader.sources is None or not data.attributes:
+		if reader.sources is None or not data.mutations_raw_results:
 			return ()
 
 		messages: list[ValidationMessage] = []
 		sources: tuple[str, ...] = tuple(chain.from_iterable(reader.sources.values()))
 
-		for attribute_data in data.attributes:
-			line: ExecutableLine = attribute_data[0]
-			attribute: str = attribute_data[1]
-
-			if attribute not in sources:
-				messages.append(ValidationMessage(line, f"Attribute not found in sources: \"{attribute}\"."))
+		for value, mutation_raw_data in data.mutations_raw_results.items():
+			if value not in sources:
+				messages.append(ValidationMessage(mutation_raw_data.line, f"Attribute not found in sources: \"{value}\"."))
 
 		return tuple(messages)
 
@@ -181,14 +179,13 @@ class Validator:
 
 		messages: list[ValidationMessage] = []
 
-		for attribute_type in mutator_data.results.keys():
+		if mutator_data.value in data.mutations_raw_results:
+			messages.append(ValidationMessage(line, f"Mutation redefined for attribute: \"{mutator_data.value}\"."))
 
-			if attribute_type is None:
-				continue
-
-			data.attributes.extend(
-				(line, item)
-				for item in mutator_data.results[attribute_type]
-			)
+		data.mutations_raw_results[mutator_data.value] = MutationRawData(
+			line = line,
+			value = mutator_data.value,
+			results = tuple(chain.from_iterable(mutator_data.results.values())),
+		)
 
 		return tuple(messages)

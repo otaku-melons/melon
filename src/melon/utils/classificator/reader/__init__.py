@@ -4,8 +4,8 @@ from typing import Literal
 
 from dublib.functions.filesystem import json, text
 
-from ...core import exceptions
-from ...core.base.source_operator.enums import AttributeType
+from ....core import exceptions
+from ....core.base.source_operator.enums import AttributeType
 from .structs import ExecutableLine
 
 class Reader:

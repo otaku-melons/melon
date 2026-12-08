@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Literal
 from dublib.cli.messages.types import MessageType
 
 if TYPE_CHECKING:
-	from ..structs import ExecutableLine
+	from ..reader.structs import ExecutableLine
 
 @dataclass(frozen = True)
 class ValidationMessage:
@@ -14,9 +14,17 @@ class ValidationMessage:
 	text: str
 	type: Literal[MessageType.Error, MessageType.Warning] = MessageType.Error
 
+@dataclass(frozen = True)
+class MutationRawData:
+	"""Mutation raw data."""
+
+	line: "ExecutableLine"
+	value: str
+	results: tuple[str, ...]
+
 @dataclass
 class ValidationData:
 	"""Validation process internal data."""
 
 	is_options_ends: bool = False
-	attributes: list[tuple["ExecutableLine", str]] = field(default_factory = list)
+	mutations_raw_results: dict[str, MutationRawData] = field(default_factory = dict)

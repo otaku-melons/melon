@@ -2,10 +2,11 @@ import shlex
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from ...core import exceptions
-from ...core.base.source_operator.enums import AttributeType
+from ....core import exceptions
+from ....core.base.source_operator.enums import AttributeType
+from ..reader.structs import ExecutableLine
 from .enums import Flag
-from .structs import DirectiveData, ExecutableLine, MutatorData
+from .structs import DirectiveData, MutatorData
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -80,6 +81,15 @@ class Parser:
 
 		if segments_count == 1:
 			return MutatorData(original)
+
+		if segments_count > 3:
+			raise exceptions.utils.classificator.ClassificationError(f"Too many parameters for \"{original}\" mutator.")
+
+		if segments_count == 2:
+			raise exceptions.utils.classificator.ClassificationError(f"Incorrect parameters count for \"{original}\" mutator.")
+
+		if segments_count == 3 and segments[1] != ">":
+			raise exceptions.utils.classificator.ClassificationError(f"Incorrect operator syntax for \"{original}\" mutator.")
 
 		targets: tuple[str, ...] = segments[2:]
 

@@ -7,15 +7,20 @@ from dublib.functions.data.dictionary import deep_merge
 from ...core import exceptions
 from ...core.base.formats.base_format.person import Person
 from ...core.base.source_operator.enums import AttributeType
-from .enums import Action, Case, Flag
+from .interpreter import Interpreter
+from .interpreter.enums import Action
+from .interpreter.structs import ClassifiedAttribute
 from .parser import Parser
-from .structs import ClassifiedAttribute, DirectiveData, ExecutableLine, WorkData
+from .parser.enums import Flag
+from .validator import Validator
+from .validator.structs import ValidationMessage
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
 
 	from ...core.base.formats.base_format.data import BaseTitleData
 	from .reader import Reader
+	from .reader.structs import ExecutableLine
 
 class Classificator:
 	"""Attributes classificator."""
@@ -31,37 +36,12 @@ class Classificator:
 		self.__reader: Reader = reader
 
 		self.__parser: Parser = Parser()
+		self.__interpreter: Interpreter = Interpreter(self.__reader, self.__parser)
+		self.__validator: Validator = Validator()
 
-		self.__flags: tuple[Flag, ...] = self.__parser.parse_flags(self.lines)
-		self.__operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = self.__build_operations()
-
-		# Generated only if ignore case option enabled.
-		self.__lowercased_operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = MappingProxyType({
-			key.lower(): value
-			for key, value in self.__operations.items()
-		}) if self.is_flag_activated(Flag.ignorecase) else MappingProxyType({})
-
-	def check_register(self) -> tuple[str, ...]:
-		"""
-		Validate mutation operations with sources and register if available.
-
-		Returns:
-			tuple[str, ...]: Errors messages.
-		"""
-
-		errors: list[str] = []
-
-		if self.register:
-			for results in self.__operations.values():
-
-				if not isinstance(results, tuple):
-					continue
-
-				for result in results:
-					if result.name not in self.register[result.type]:
-						errors.append(f"Mutation result {result.type.name.title()}({results}) missing in register.")
-
-		return tuple(errors)
+		self.__flags: tuple[Flag, ...] = ()
+		self.__operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = MappingProxyType({})
+		self.__lowercased_operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = MappingProxyType({})
 
 	def classify(self, attribute: str) -> tuple[ClassifiedAttribute, ...] | Action:
 		"""
@@ -116,6 +96,34 @@ class Classificator:
 
 		return flag in self.__flags
 
+	def load_operations(self) -> tuple["ValidationMessage", ...]:
+		"""
+		Load and validate operations from script.
+
+		Returns:
+			tuple[ValidationMessage, ...]: Validation messages. If not empty, operations loading failed.
+		"""
+
+		messages: tuple[ValidationMessage, ...] = self.__validator.validate(self.__reader)
+
+		if messages:
+			return messages
+
+		self.__flags = self.__parser.parse_flags(self.lines)
+		self.__operations = self.__interpreter.build_operations()
+
+		messages += self.__check_register()
+
+		if messages:
+			return messages
+
+		self.__lowercased_operations = MappingProxyType({
+			key.lower(): value
+			for key, value in self.__operations.items()
+		}) if self.is_flag_activated(Flag.ignorecase) else MappingProxyType({})
+
+		return ()
+
 	def process_title(self, data: "BaseTitleData") -> tuple[str, ...]:
 		"""
 		Process title genres and tags.
@@ -167,146 +175,27 @@ class Classificator:
 
 		return self.__reader.sources
 
-	def __build_operations(self) -> MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action]:  # noqa: C901
+	def __check_register(self) -> tuple["ValidationMessage", ...]:
 		"""
-		Build attributes operations.
+		Validate mutation operations with sources and register if available.
 
 		Returns:
-			MappingProxyType[str, tuple[ClassifiedAttribute, ...]]: Attributes operations.
-
-		Raises:
-			ClassificationError: Mutation redefined.
-			UntypedAttributeError: Attribute untyped.
+			tuple[ValidationMessage, ...]: Validation messages.
 		"""
 
-		work_data: WorkData = WorkData()
-		operations: dict[str, tuple[ClassifiedAttribute, ...] | Action] = {}
+		errors: list[ValidationMessage] = []
 
-		for line in self.lines:
+		if self.register:
+			for results in self.__operations.values():
 
-			# TODO: Cut options from script lines.
-			if line.value.startswith("!"):
-				continue
-
-			if line.value.startswith("@"):
-				self.__execute_directive(line, work_data)
-				continue
-
-			mutator = self.__parser.parse_mutator(line)
-			if mutator.value in operations:
-				raise exceptions.utils.classificator.ClassificationError(f"Mutation redefined: \"{mutator.value}\".")
-
-			if work_data.is_delete:
-				operations[mutator.value] = Action.DELETE
-				continue
-
-			if not mutator.results:
-
-				if not work_data.current_type:
-					raise exceptions.utils.classificator.UntypedAttributeError(mutator.value)
-
-				name: str = self.__case_value(mutator.value, work_data)
-				self.__search_in_register(work_data.current_type, name)
-				operations[mutator.value] = (ClassifiedAttribute(
-					name = name,
-					type = work_data.current_type,
-				),)
-
-			buffer: list[ClassifiedAttribute] = []
-			for attribute_type, results in mutator.results.items():
-				attribute_type = attribute_type or work_data.current_type
-
-				if attribute_type is None:
-					raise exceptions.utils.classificator.UntypedAttributeError(mutator.value)
+				if not isinstance(results, tuple):
+					continue
 
 				for result in results:
-					self.__search_in_register(attribute_type, result)
-					buffer.append(ClassifiedAttribute(
-						name = result,
-						type = attribute_type,
-					))
-				operations[mutator.value] = tuple(buffer)
+					if result.name not in self.register[result.type]:
+						errors.append(ValidationMessage(result.line, f"Mutation result {result.type.name.title()}({result.name}) missing in register."))
 
-		return MappingProxyType(operations)
-
-	def __case_value(self, value: str, work_data: WorkData) -> str:
-		"""
-		Transform operation value case.
-
-		Args:
-			value (str): Operation value.
-			work_data (WorkData): Script parsing process data.
-
-		Returns:
-			str: Operation cased result.
-		"""
-
-		match work_data.current_case:
-			case Case.low: return value.lower()
-			case Case.title: return value.title()
-			case Case.up: return value.upper()
-
-		return value
-
-	def __execute_directive(self, line: ExecutableLine, work_data: WorkData):
-		"""
-		Execute directive.
-
-		Args:
-			line (ExecutableLine): Script executable line.
-			work_data (WorkData): Script parsing process data.
-		"""
-
-		directive: DirectiveData | None = self.__parser.parse_directive(line)
-
-		if not directive:
-			return
-
-		match directive.name:
-
-			case "case":
-				value: str = directive.values[0]
-				work_data.current_case = Case(value)
-
-			case "delete":
-				work_data.is_delete = True
-
-			case "drop":
-				values = directive.values or ("case", "delete", "drop")
-
-				for value in values:
-					match value:
-						case "type": work_data.current_type = None
-						case "case": work_data.current_case = None
-						case "delete": work_data.is_delete = False
-
-			case "type":
-				value: str = directive.values[0]
-				work_data.current_type = AttributeType(value)
-
-	def __get_attribute_type_by_first_letter(self, letter: str) -> AttributeType:
-		"""
-		Get attribute type by first letter.
-
-		Args:
-			letter (str): Letter.
-
-		Returns:
-			AttributeType: Description.
-
-		Raises:
-			ClassificationError: Unknown attribute type cut.
-			ValueError: Only letter can be accepted, not string.
-		"""
-
-		if len(letter) > 1:
-			raise ValueError("Only letter can be accepted, not string.")
-
-		for attribute_type in AttributeType:
-			if attribute_type.value.startswith(letter):
-				return attribute_type
-
-		raise exceptions.utils.classificator.ClassificationError(f"Unknown attribute type cut: \"{letter}\".")
+		return tuple(errors)
 
 	def __process_title_attributes(self, purged: list[str], attributes: "Sequence[str]") -> dict[AttributeType, list[str]]:
 		"""
