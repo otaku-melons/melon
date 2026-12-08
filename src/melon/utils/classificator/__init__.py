@@ -13,6 +13,7 @@ from .interpreter.structs import ClassifiedAttribute
 from .parser import Parser
 from .parser.enums import Flag
 from .reader import Reader
+from .structs import AttributesProcessingResult
 from .validator import Validator
 from .validator.structs import ValidationMessage
 
@@ -124,7 +125,7 @@ class Classificator:
 
 		return ()
 
-	def process_title(self, data: "BaseTitleData") -> tuple[str, ...]:
+	def process_title(self, data: "BaseTitleData") -> AttributesProcessingResult:
 		"""
 		Process title genres and tags.
 
@@ -132,14 +133,15 @@ class Classificator:
 			title (BaseTitleController[BaseTitleData]): Title controller.
 
 		Returns:
-			tuple[str, ...]: Purged attributes.
+			AttributesProcessingResult: Processing result
 		"""
 
 		attributes: dict[AttributeType, list[str]] = {}
 		purged: list[str] = []
+		not_found: list[str] = []
 
-		deep_merge(attributes, self.__process_title_attributes(purged, data.genres))
-		deep_merge(attributes, self.__process_title_attributes(purged, data.tags))
+		deep_merge(attributes, self.__process_title_attributes(purged, not_found, data.genres))
+		deep_merge(attributes, self.__process_title_attributes(purged, not_found, data.tags))
 
 		data.set_genres(attributes.get(AttributeType.genre, ()))
 		data.set_tags(attributes.get(AttributeType.tag, ()))
@@ -149,7 +151,7 @@ class Classificator:
 			if not data.find_person(person_name):
 				data.add_person(Person(person_name))
 
-		return tuple(purged)
+		return AttributesProcessingResult(tuple(purged), tuple(not_found))
 
 	@property
 	def entry_point(self) -> Path:
@@ -197,25 +199,28 @@ class Classificator:
 
 		return tuple(errors)
 
-	def __process_title_attributes(self, purged: list[str], attributes: "Sequence[str]") -> dict[AttributeType, list[str]]:
+	def __process_title_attributes(self, purged: list[str], not_found: list[str], attributes: "Sequence[str]") -> dict[AttributeType, list[str]]:
 		"""
 		Process title attributes.
 
 		Args:
 			purged (list[str]): List to store purged attributes.
+			not_found (list[str]): List to store not found attributes.
 			attributes (Sequence[str]): Title attributes.
 
 		Returns:
 			dict[AttributeType, list[str]]: Processed attributes.
-
-		Raises:
-			exceptions.utils.classificator.ClassificationError: Description.
 		"""
 
 		results: dict[AttributeType, list[str]] = {}
 
 		for attribute in attributes:
-			action: tuple[ClassifiedAttribute, ...] | Action = self.classify(attribute)
+
+			try:
+				action: tuple[ClassifiedAttribute, ...] | Action = self.classify(attribute)
+			except exceptions.utils.classificator.ClassificationError:
+				not_found.append(attribute)
+				continue
 
 			if not isinstance(action, tuple):
 

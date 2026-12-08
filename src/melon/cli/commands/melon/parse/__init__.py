@@ -318,9 +318,15 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			self.printer.emit(f"Title ID: [b]{title.data.id}[/b].")
 
 			if self.classificator:
-				purged: tuple[str, ...] = self.classificator.process_title(title.data)
+				result = self.classificator.process_title(title.data)
 
-				for attribute in purged:
+				for attribute in result.not_found:
+					self.printer.error(f"Operation not found for attribute \"{attribute}\".", origin = "classificator")
+
+				if result.not_found:
+					return ParsingSignal.Error
+
+				for attribute in result.purged:
 					self.printer.warning(f"Attribute \"{attribute}\" purged.")
 
 				self.printer.emit("Attributes classified.")
