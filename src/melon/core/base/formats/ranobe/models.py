@@ -12,7 +12,7 @@ class RanobeChapterModel(BaseChapterModel):
 	paragraphs: list[str]
 	footnotes: dict[str, list[str]]
 
-class RanobeModel[C: RanobeChapterModel](BaseTitleModel):
+class RanobeModel(BaseTitleModel[RanobeChapterModel]):
 	"""Ranobe model."""
 
 	format: Literal["melon-ranobe"]

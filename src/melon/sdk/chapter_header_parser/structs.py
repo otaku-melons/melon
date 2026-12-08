@@ -6,8 +6,8 @@ from ...core.base.formats.ranobe.enums import ChapterType
 class HeaderData:
 	"""Chapter header data."""
 
-	volume: str | None
-	number: str | None
+	volume: float | int | None
+	number: float | int | None
 	name: str | None
 	chapter_type: ChapterType | None
 

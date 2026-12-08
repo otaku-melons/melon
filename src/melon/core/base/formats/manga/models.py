@@ -8,7 +8,7 @@ class MangaChapterModel(BaseChapterModel):
 
 	slides: list[ImageModel]
 
-class MangaModel[C: MangaChapterModel](BaseTitleModel):
+class MangaModel(BaseTitleModel[MangaChapterModel]):
 	"""Manga model."""
 
 	format: Literal["melon-manga"]
