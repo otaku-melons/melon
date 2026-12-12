@@ -6,6 +6,7 @@ from dublib.validators import ValidableType
 
 from ....utils.cutter import Cutter
 from ...base import BaseCommandProcessor
+from ...base.signals import ProcessorSignal
 from ...base.templates import BaseParameters
 
 if TYPE_CHECKING:
@@ -112,7 +113,7 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 		)
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -120,19 +121,19 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		cutter = Cutter(self.system_objects)
 		templates: tuple[Path, ...] = self.__get_templates(parameters, cutter)
 
 		if not templates:
-			return True
+			return
 
 		if parameters.is_dry:
 			matches: int = cutter.calculate_templates_matches(parameters.image, templates)
 			self.printer.emit(f"Matches found: {matches}.")
-			return True
+			return
 
 		cut_templates_count: int = cutter.clean_image(parameters.image, templates, parameters.output)
 

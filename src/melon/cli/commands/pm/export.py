@@ -4,8 +4,9 @@ from typing import TYPE_CHECKING, override
 from dublib.functions.data import zerotify
 
 from ....core.system_objects.manager.enums import ExportStrategy
+from ...base import BaseCommandProcessor
+from ...base.signals import ProcessorSignal
 from ...base.templates import BaseParameters
-from ._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
@@ -19,7 +20,7 @@ class Parameters(BaseParameters):
 	package_name: str
 	config_strategy: ExportStrategy
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(BaseCommandProcessor[Parameters]):
 	"""Command processor."""
 
 	@override
@@ -37,7 +38,10 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		position = model.create_position("PACKAGE", "Parser or extension package name.", important = True)
 		position.set_argument()
 
-		self._add_settings_export_strategy_position()
+		position = self._model.create_position("STRATEGY", "Strategy of config installation conflict resolution.")
+		position.add_flag("-s", description = "Skip installation (default).")
+		position.add_flag("-o", description = "Overwrite exists config.")
+		position.add_flag("-m", description = "Merge exists config parameters with preset.")
 
 		return model
 
@@ -74,7 +78,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		)
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -82,7 +86,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		parser_name: str = parameters.package_name.split("_", maxsplit = 1)[0]

@@ -42,33 +42,27 @@ class Classificator:
 
 		self.__flags: tuple[Flag, ...] = ()
 		self.__operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = MappingProxyType({})
+		self.__operations_results: MappingProxyType[AttributeType, tuple[str, ...]] = MappingProxyType({})
 		self.__lowercased_operations: MappingProxyType[str, tuple[ClassifiedAttribute, ...] | Action] = MappingProxyType({})
 
-	def classify(self, attribute: str) -> tuple[ClassifiedAttribute, ...] | Action:
+	def classify(self, attribute: str, attribute_type: AttributeType) -> tuple[ClassifiedAttribute, ...] | Action:
 		"""
 		Classify and mutate attribute
 
 		Args:
 			attribute (str): Attribute.
+			attribute_type (AttributeType): Attribute type.
 
 		Returns:
 			tuple[ClassifiedAttribute, ...] | Action: Attribute operation.
 
 		Raises:
 			ClassificationError: Operation not found for attribute.
-			MissingInSourcesError: Attribute missing in sources.
 		"""
 
-		if self.sources is not None:
-			is_found: bool = False
-
-			for attribute_type in self.sources.keys():
-				if attribute in self.sources[attribute_type]:
-					is_found = True
-					break
-
-			if not is_found:
-				raise exceptions.utils.classificator.MissingInSourcesError(attribute)
+		if results := self.__operations_results.get(attribute_type):
+			if attribute in results:
+				return Action.OK
 
 		if self.is_flag_activated(Flag.ignorecase):
 			results: tuple[ClassifiedAttribute, ...] | Action | None = self.__lowercased_operations.get(attribute.lower())
@@ -118,6 +112,19 @@ class Classificator:
 		if messages:
 			return messages
 
+		results_buffer: dict[AttributeType, list[str]] = {}
+		for operation in self.__operations.values():
+
+			if not isinstance(operation, tuple):
+				continue
+
+			for attribute_data in operation:
+				results_buffer.setdefault(attribute_data.type, []).append(attribute_data.name)
+
+		self.__operations_results = MappingProxyType({
+			key: tuple(values)
+			for key, values in results_buffer.items()
+		})
 		self.__lowercased_operations = MappingProxyType({
 			key.lower(): value
 			for key, value in self.__operations.items()
@@ -140,8 +147,8 @@ class Classificator:
 		purged: list[str] = []
 		not_found: list[str] = []
 
-		deep_merge(attributes, self.__process_title_attributes(purged, not_found, data.genres))
-		deep_merge(attributes, self.__process_title_attributes(purged, not_found, data.tags))
+		deep_merge(attributes, self.__process_title_attributes(purged, not_found, data.genres, AttributeType.genre))
+		deep_merge(attributes, self.__process_title_attributes(purged, not_found, data.tags, AttributeType.tag))
 
 		data.set_genres(attributes.get(AttributeType.genre, ()))
 		data.set_tags(attributes.get(AttributeType.tag, ()))
@@ -199,7 +206,7 @@ class Classificator:
 
 		return tuple(errors)
 
-	def __process_title_attributes(self, purged: list[str], not_found: list[str], attributes: "Sequence[str]") -> dict[AttributeType, list[str]]:
+	def __process_title_attributes(self, purged: list[str], not_found: list[str], attributes: "Sequence[str]", attributes_type: AttributeType) -> dict[AttributeType, list[str]]:
 		"""
 		Process title attributes.
 
@@ -207,6 +214,7 @@ class Classificator:
 			purged (list[str]): List to store purged attributes.
 			not_found (list[str]): List to store not found attributes.
 			attributes (Sequence[str]): Title attributes.
+			attributes_type (AttributeType): Attribute type.
 
 		Returns:
 			dict[AttributeType, list[str]]: Processed attributes.
@@ -217,7 +225,7 @@ class Classificator:
 		for attribute in attributes:
 
 			try:
-				action: tuple[ClassifiedAttribute, ...] | Action = self.classify(attribute)
+				action: tuple[ClassifiedAttribute, ...] | Action = self.classify(attribute, attributes_type)
 			except exceptions.utils.classificator.ClassificationError:
 				not_found.append(attribute)
 				continue
@@ -226,6 +234,9 @@ class Classificator:
 
 				if action is Action.PURGE:
 					purged.append(attribute)
+
+				if action is Action.OK:
+					results.setdefault(attributes_type, []).append(attribute)
 
 				continue
 

@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING, override
 
 from dublib.functions.filesystem import json
 
+from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
 from ..melon._base import CommandProcessorTemplate
 
@@ -62,7 +63,7 @@ class CommandProcessor(CommandProcessorTemplate[T_SingleParserRequired]):
 		)
 
 	@override
-	def _process(self, parameters: T_SingleParserRequired) -> bool | None:
+	def _process(self, parameters: T_SingleParserRequired) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -70,7 +71,7 @@ class CommandProcessor(CommandProcessorTemplate[T_SingleParserRequired]):
 			parameters (T_SingleParserRequired): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		source_operator = self._launch_source_operator(parameters.required_parser)

@@ -3,6 +3,7 @@ from enum import Enum
 class Action(Enum):
 	"""Attribute action."""
 
+	OK = "ok"
 	DELETE = "delete"
 	PURGE = "purge"
 

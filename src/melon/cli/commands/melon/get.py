@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, override
 from dublib.validators import ValidableType
 
 from ....utils.cutter import Cutter
+from ...base.signals import ProcessorSignal
 from ...base.templates import T_ForceModeRequired, T_SingleParserRequired
 from ._base import CommandProcessorTemplate
 
@@ -90,7 +91,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		)
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -98,7 +99,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		source_operator = self._launch_source_operator(parameters.required_parser)

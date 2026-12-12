@@ -9,6 +9,7 @@ from .....core import exceptions
 from .....core.base.parser.enums import ContentType, ImagesLevel
 from .....core.system_objects.printer.templates.parsing import ParsingStatistics
 from .....utils.classificator import Classificator
+from ....base.signals import ProcessorSignal
 from ....base.templates import T_ForceModeRequired, T_SingleParserRequired
 from .._base import CommandProcessorTemplate
 from . import targets
@@ -129,7 +130,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		self.__classificator: Classificator | None = None
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -137,7 +138,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		start_index: int = 0
@@ -148,10 +149,10 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 
 		if not parameters.target.collection.slugs:
 			self.printer.error("No slugs for parsing.")
-			return False
+			return
 
 		if self.__initialize_classificator(parameters) is False:
-			return False
+			return
 
 		source_operator = self._launch_source_operator(parameters.required_parser)
 		statistics = self.__parse_slugs(parameters, source_operator, start_index)

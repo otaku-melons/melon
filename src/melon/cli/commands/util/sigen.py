@@ -7,6 +7,7 @@ from dublib.validators import ValidableType
 
 from ....utils.unstubber import SignatureVersion, Unstubber
 from ...base import BaseCommandProcessor
+from ...base.signals import ProcessorSignal
 from ...base.templates import T_OptionalSingleParser
 
 if TYPE_CHECKING:
@@ -29,23 +30,23 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 	# >>>>> PRIVATE METHODS <<<<< #
 	#==========================================================================================#
 
-	def __export_signature(self, signature: str, required_parser: "ParserOperator") -> bool:
+	def __export_signature(self, signature: str, required_parser: "ParserOperator") -> ProcessorSignal | None:
 		"""
-		Экспортирует сигнатуру в файл конфигурации парсера.
+		Export signatire into parser config.
 
-		:param signature: Сигнатура изображения.
-		:type signature: str
-		:param required_parser: Оператор парсера.
-		:type required_parser: ParserOperator
-		:return: Возвращает `False`, если команда требует прерывания выполнения.
-		:rtype: bool
+		Args:
+			signature (str): Signature.
+			required_parser (ParserOperator): Required parser operator.
+
+		Returns:
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		Config: Path = required_parser.configs_directory / f"{required_parser.name}.json"
 
 		if not Config.exists():
 			self.printer.emit("Configuration file not found.")
-			return False
+			return ProcessorSignal.ERROR
 
 		ConfigData: dict[str, dict] = json.read(Config)
 
@@ -56,14 +57,12 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 
 		if signature in Signatures:
 			self.printer.warning("Signature already exists. Export skipped.")
-			return True
+			return
 
 		Signatures.append(signature)
 		ConfigData["filters"]["images"]["signatures"] = Signatures
 		json.write(Config, ConfigData, atomic = self.system_objects.options.ATOMIC_WRITE)
 		self.printer.emit(f"Exported in [b]{required_parser.name}[/] config.")
-
-		return True
 
 	#==========================================================================================#
 	# >>>>> OVERRIDABLE METHODS <<<<< #
@@ -127,7 +126,7 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 		)
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -135,7 +134,7 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		unstubber = Unstubber()

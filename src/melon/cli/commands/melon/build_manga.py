@@ -7,6 +7,7 @@ from ....builders.manga import MangaBuilder, MangaOutputFormats
 from ....core import exceptions
 from ....core.base.formats.base_format.enums import By
 from ....core.base.parser.enums import ContentType
+from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
 from ._base import CommandProcessorTemplate
 
@@ -106,7 +107,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		)
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -114,7 +115,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		source_operator = self._launch_source_operator(parameters.required_parser)
@@ -130,7 +131,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			self.printer.emit(f"Loaded file: [i]{parameters.filename}[/].")
 		else:
 			self.printer.error(f"Unable load file: [b]{parameters.filename}[/].")
-			return False
+			return
 
 		Builder = MangaBuilder(Parser, Title)
 		if parameters.output_format: Builder.select_output_format(MangaOutputFormats(parameters.output_format))

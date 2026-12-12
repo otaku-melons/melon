@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING, override
 
 from ....utils.cacher import Cacher
 from ...base import BaseCommandProcessor
+from ...base.signals import ProcessorSignal
 from ...base.templates import T_MultipleParsersRequired
 
 if TYPE_CHECKING:
@@ -55,7 +56,7 @@ class CommandProcessor(BaseCommandProcessor[T_MultipleParsersRequired]):
 		return T_MultipleParsersRequired(prepared_data.required_parsers)
 
 	@override
-	def _process(self, parameters: T_MultipleParsersRequired) -> bool | None:
+	def _process(self, parameters: T_MultipleParsersRequired) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -63,7 +64,7 @@ class CommandProcessor(BaseCommandProcessor[T_MultipleParsersRequired]):
 			parameters (T_MultipleParsersRequired): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		for parser_operator in parameters.required_parsers:

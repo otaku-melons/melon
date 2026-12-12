@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.9]
 
 ### ✨ Added
+- Already parsed titles genres and tags processing.
 - Models for titles formats.
 - Full classificator script validation before processing run.
 - Store only best image parser option.
@@ -19,6 +20,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Option for skipping empty titles saving.
 
 ### 🎨 Changed
+- Utils `mksrc` and `process` united into `classificator` supergroup.
 - Chapter merged only if has content.
 - Chapters numbering migrated to `float | int` types, `str` denied.
 

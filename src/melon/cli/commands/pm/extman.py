@@ -6,6 +6,7 @@ from pick import Picker
 from dublib.functions.data import to_sequence
 
 from ...base import BaseCommandProcessor
+from ...base.signals import ProcessorSignal
 from ...base.structs import ProcessorOptions
 from ...base.templates import T_SingleParserRequired
 
@@ -122,7 +123,7 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 		)
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -130,7 +131,7 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		operation: tuple[str, bool] | None = parameters.operation

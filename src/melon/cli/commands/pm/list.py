@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, override
 from rich.table import Table
 
 from ...base import BaseCommandProcessor
+from ...base.signals import ProcessorSignal
 from ...base.structs import ProcessorOptions
 from ...base.templates import BaseParameters
 
@@ -77,7 +78,7 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 		)
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -85,7 +86,7 @@ class CommandProcessor(BaseCommandProcessor[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		if parameters.is_extensions:

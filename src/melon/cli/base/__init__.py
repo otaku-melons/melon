@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from dublib.cli.terminalyzer import CommandModel
 
 from ...core import exceptions
+from .signals import ProcessorSignal
 from .structs import PreparedData, ProcessorOptions, _InternalStorage
 from .timer import Timer
 
@@ -59,7 +60,7 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 		prepared_data = self._prepare_parameters(entity)
 		parameters = self._parse_parameters(entity, prepared_data)
 
-		if self._process_safely(parameters) is False:
+		if self._process_safely(parameters) is ProcessorSignal.ERROR:
 			sys.exit(1)
 
 		self._end_timer()
@@ -317,7 +318,7 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 		)
 
 	@abstractmethod
-	def _process(self, parameters: PARAMS) -> bool | None:
+	def _process(self, parameters: PARAMS) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -325,12 +326,12 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
-		return True
+		pass
 
-	def _process_safely(self, parameters: PARAMS) -> bool | None:
+	def _process_safely(self, parameters: PARAMS) -> ProcessorSignal | None:
 		"""
 		Wrap `_process()` method and catch common exteptions.
 
@@ -338,7 +339,7 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 			parameters (Parameters): Required by command parameters..
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
 		try:
@@ -356,7 +357,6 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 		except exceptions.parsers.ParserNotFoundError as exception:
 			self.printer.error(f"Parser [b]{exception}[/b] not found.")
 
-		return False
 
 	def _start_timer(self):
 		"""Start timer if enabled."""

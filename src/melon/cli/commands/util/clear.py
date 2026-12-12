@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, override
 from dublib.functions.filesystem import clear_directory
 
 from ....utils.collector import Collector
+from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
 from ..melon._base import CommandProcessorTemplate
 
@@ -86,30 +87,30 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 	# >>>>> PRIVATE METHODS РЕАЛИЗАЦИИ ПРАВИЛ <<<<< #
 	#==========================================================================================#
 
-	def __clear_all(self, parameters: Parameters) -> bool:
+	def __clear_all(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
-		Реализует стратегию очистки: удалить всё.
+		Clearing strategy: all.
 
-		:param parameters: Параметры команды.
-		:type parameters: Parameters
-		:return: Возвращает `False`, если команда требует прерывания выполнения.
-		:rtype: bool
+		Args:
+			parameters (Parameters): Required by command processor parameters.
+
+		Returns:
+			ProcessorSignal | None: Optional command process signal.
 		"""
 
 		ParserSettings = self._launch_source_operator(parameters.required_parser).settings
 		clear_directory(ParserSettings.directories.titles)
 		self.printer.emit("All files removed.")
 
-		return True
-
-	def __clear_broken(self, parameters: Parameters) -> bool:
+	def __clear_broken(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
-		Реализует стратегию очистки: повреждённый файлы.
+		Clearing strategy: broken files.
 
-		:param parameters: Параметры команды.
-		:type parameters: Parameters
-		:return: Возвращает `False`, если команда требует прерывания выполнения.
-		:rtype: bool
+		Args:
+			parameters (Parameters): Required by command processor parameters.
+
+		Returns:
+			ProcessorSignal | None: Optional command process signal.
 		"""
 
 		SourceOperator = self._launch_source_operator(parameters.required_parser)
@@ -123,16 +124,15 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		if RemovedFilesCount: self.printer.emit(f"Removed {RemovedFilesCount} files.")
 		else: self.printer.emit("No broken files found.")
 
-		return True
-
-	def __clear_collection(self, parameters: Parameters) -> bool:
+	def __clear_collection(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
-		Реализует стратегию очистки: по алиасам из коллекции.
+		Clearing strategy: collection.
 
-		:param parameters: Параметры команды.
-		:type parameters: Parameters
-		:return: Возвращает `False`, если команда требует прерывания выполнения.
-		:rtype: bool
+		Args:
+			parameters (Parameters): Required by command processor parameters.
+
+		Returns:
+			ProcessorSignal | None: Optional command process signal.
 		"""
 
 		SourceOperator = self._launch_source_operator(parameters.required_parser)
@@ -140,12 +140,14 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 
 		if not collector.is_collection_file_exists:
 			self.printer.error("Collection not found.")
-			return False
+			return ProcessorSignal.ERROR
 
 		SlugsCount: int = collector.load()
 		Slugs = collector.slugs
 		self.printer.emit(f"Slugs in collection: {SlugsCount}.")
-		if not Slugs: return True
+
+		if not Slugs:
+			return
 
 		Filenames: list[str] = []
 
@@ -164,16 +166,15 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		RemovedFilesCount: int = self.__remove_files_form_directory(SourceOperator.settings.directories.titles, Filenames)
 		if RemovedFilesCount: self.printer.emit(f"Removed {RemovedFilesCount} files.")
 
-		return True
-
-	def __clear_not_found(self, parameters: Parameters) -> bool:
+	def __clear_not_found(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
-		Реализует стратегию очистки: файлы, описывающие тайтлы, не найденные по алиасу на сервере.
+		Clearing strategy: not found.
 
-		:param parameters: Параметры команды.
-		:type parameters: Parameters
-		:return: Возвращает `False`, если команда требует прерывания выполнения.
-		:rtype: bool
+		Args:
+			parameters (Parameters): Required by command processor parameters.
+
+		Returns:
+			ProcessorSignal | None: Optional command process signal.
 		"""
 
 		SourceOperator = self._launch_source_operator(parameters.required_parser)
@@ -186,8 +187,6 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 
 		if RemovedFilesCount: self.printer.emit(f"Removed {RemovedFilesCount} files.")
 		else: self.printer.emit("No files to remove.")
-
-		return True
 
 	#==========================================================================================#
 	# >>>>> OVERRIDABLE METHODS <<<<< #
@@ -255,7 +254,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 		)
 
 	@override
-	def _process(self, parameters: Parameters) -> bool | None:
+	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
 		"""
 		Process command.
 
@@ -263,15 +262,11 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			parameters (Parameters): Required by command parameters.
 
 		Returns:
-			bool | None: `False` if processing failed.
+			ProcessorSignal | None: Optional command processor signal.
 		"""
 
-		Result: bool = True
-
 		match parameters.rule:
-			case ClearingRule.All: Result = self.__clear_all(parameters)
-			case ClearingRule.Broken: Result = self.__clear_broken(parameters)
-			case ClearingRule.Collection: Result = self.__clear_collection(parameters)
-			case ClearingRule.NotFound: Result = self.__clear_not_found(parameters)
-
-		return Result
+			case ClearingRule.All: return self.__clear_all(parameters)
+			case ClearingRule.Broken: return self.__clear_broken(parameters)
+			case ClearingRule.Collection: return self.__clear_collection(parameters)
+			case ClearingRule.NotFound: return self.__clear_not_found(parameters)
