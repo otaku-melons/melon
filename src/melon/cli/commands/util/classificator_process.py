@@ -1,22 +1,27 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, override
 
-from ....core import exceptions
 from ....core.base.formats.base_format.enums import By
+from ....utils.collector import Collector
 from ...base.presets import ProcessorWithClassificator
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
 
 if TYPE_CHECKING:
+	from pydantic import BaseModel
+
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
 
+	from ....core.base.formats.base_format.controller import BaseTitleController
+	from ....core.base.parser import BaseParser
+	from ....core.base.source_operator import BaseSourceOperator, ContentType
 	from ...base.structs import PreparedData
 
 @dataclass(frozen = True)
 class Parameters(T_SingleParserRequired):
 	"""Required by command processor parameters."""
 
-	filename: str
+	target: str | None
 
 class CommandProcessor(ProcessorWithClassificator[Parameters]):
 	"""Command processor."""
@@ -33,8 +38,9 @@ class CommandProcessor(ProcessorWithClassificator[Parameters]):
 			CommandModel: Commands model.
 		"""
 
-		position = model.create_position("FILE", "Title filename with or without suffix.", important = True)
-		position.set_argument()
+		position = model.create_position("TARGET", "Target to processing.", important = True)
+		position.add_flag("-all", description = "Process all local titles.")
+		position.set_argument(description = "Title filename with or without suffix.")
 
 		self._add_parser_position(key = "--use")
 
@@ -64,14 +70,18 @@ class CommandProcessor(ProcessorWithClassificator[Parameters]):
 			PARAMS: Command parameters.
 		"""
 
-		filename: str = entity.get_position_value("FILE", expected_type = str, important = True)
+		value: str = entity.get_position_value("TARGET", expected_type = str, important = True)
+		target: str | None = None
 
-		if not filename.endswith(".json"):
-			filename += ".json"
+		if value != "-all":
+			if not value.endswith(".json"):
+				value += ".json"
+
+			target = value
 
 		return Parameters(
 			required_parser = prepared_data.required_parsers[0],
-			filename = filename,
+			target = target,
 		)
 
 	@override
@@ -87,29 +97,83 @@ class CommandProcessor(ProcessorWithClassificator[Parameters]):
 		"""
 
 		source_operator = self._launch_source_operator(parameters.required_parser)
-		typing_result = source_operator.get_content_type_by_file(parameters.filename)
-
-		if not typing_result.slug or not typing_result.content_type:
-			raise exceptions.parsing.ParsingError("Unprocessable title.")
-
-		parser = source_operator.launch_parser(typing_result.content_type)
-		title = parser.init_empty_title(typing_result.slug)
-
-		if title.load(parameters.filename, By.Filename):
-			self.printer.emit(f"Loaded file: [i]{parameters.filename}[/].")
-		else:
-			self.printer.error(f"Unable load file: [b]{parameters.filename}[/].")
-			return
 
 		if signal := self._initialize_classificator(parameters.required_parser.configs_directory):
-			return signal
+				return signal
 
 		if not self.classificator:
 			self.printer.error("Classification script not found.")
 			return
 
-		if signal := self._process_title_attributes(title.data):
-			return signal
+		parser: BaseParser[BaseSourceOperator, BaseModel, BaseTitleController] | None = None
+		targets: tuple[str, ...] = self.__get_targets(parameters, source_operator)
+		targets_count: int = len(targets)
 
-		saving_result = parser.save()
-		self.printer.templates.parsing.saving_result(saving_result)
+		for index in range(targets_count):
+			target: str = targets[index]
+			typing_result = source_operator.get_content_type_by_file(target)
+			current_content_type: ContentType | None = typing_result.content_type
+
+			if not current_content_type or not typing_result.slug:
+				self.printer.error("Unprocessable title.")
+				continue
+
+			if parser is None or parser.content_type is not current_content_type:
+				parser = source_operator.launch_parser(current_content_type)
+
+			title = parser.init_empty_title(typing_result.slug)
+			progress: str = self.__get_progress(index, targets_count)
+
+			if title.load(target, By.Filename):
+				self.printer.emit(f"{progress}Loaded file: [i]{target}[/i].")
+			else:
+				self.printer.error(f"{progress}Unable load file: [b]{target}[/b].")
+				return
+
+			if self._process_title_attributes(title.data):
+				self.printer.error("Processing failed.")
+				continue
+
+			saving_result = parser.save()
+			self.printer.templates.parsing.saving_result(saving_result)
+
+	def __get_progress(self, index: int, total: int) -> str:
+		"""
+		Generate progress substring.
+
+		Args:
+			index (int): Target index.
+			total (int): Targets count.
+
+		Returns:
+			str: Progress substring.
+		"""
+
+		# TODO: Use progress template.
+
+		if total < 2:
+			return ""
+
+		index += 1
+
+		return f"[{index}/{total}] "
+
+	def __get_targets(self, parameters: Parameters, source_operator: "BaseSourceOperator") -> tuple[str, ...]:
+		"""
+		Get processing targets.
+
+		Args:
+			parameters (Parameters): Required by command processor parameters.
+			source_operator (BaseSourceOperator): Source operator.
+
+		Returns:
+			tuple[str, ...]: Targets filenames.
+		"""
+
+		if parameters.target:
+			return (parameters.target,)
+
+		collector = Collector(source_operator, sync = False)
+		descriptors = collector.collect_local().descriptors
+
+		return tuple(descriptor.filename for descriptor in descriptors if descriptor.filename)
