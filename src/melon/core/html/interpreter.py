@@ -175,7 +175,8 @@ class HyperTextInterpreter:
 		allowed_types: "Sequence[type[T]] | None" = None,
 		) -> "tuple[T, ...] | Sequence[BaseElement | ImageData]":
 
-		elements: list[BaseElement | ImageData] = [self.interpret(line, footnotes) for line in lines]
+		# Fix compatibility if lines is None.
+		elements: list[BaseElement | ImageData] = [self.interpret(line, footnotes) for line in lines] if lines else []
 
 		if allowed_types:
 			return self.filter_elements(elements, target_types = allowed_types)

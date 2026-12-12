@@ -174,6 +174,7 @@ class CommandProcessor(ProcessorWithClassificator[Parameters]):
 			return (parameters.target,)
 
 		collector = Collector(source_operator, sync = False)
+		self.printer.emit("Collecting targets…")
 		descriptors = collector.collect_local().descriptors
 
 		return tuple(descriptor.filename for descriptor in descriptors if descriptor.filename)
