@@ -205,6 +205,7 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 
 		raise exceptions.parsing.ParsingError("Unable determine parsing target.")
 
+	# TODO: Use preset.
 	def __initialize_classificator(self, parameters: Parameters) -> bool | None:
 		"""
 		Initialize attributes classificator.

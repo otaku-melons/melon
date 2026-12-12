@@ -81,7 +81,7 @@ class Validator:
 
 		for value, mutation_raw_data in data.mutations_raw_results.items():
 			if value not in sources:
-				messages.append(ValidationMessage(mutation_raw_data.line, f"Attribute not found in sources: \"{value}\"."))
+				messages.append(ValidationMessage(mutation_raw_data.line, f"Attribute not found in sources: \"{value}\".", type = MessageType.Warning))
 
 		return tuple(messages)
 

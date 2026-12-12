@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING
 
+from dublib.cli.messages.types import MessageType
 from dublib.validators import ValidableType
 
 from ...utils.classificator import Classificator
@@ -60,11 +61,15 @@ class ProcessorWithClassificator[PARAMS: "BaseParameters"](BaseCommandProcessor[
 
 		self._classificator = Classificator(script_entry_point)
 
-		if errors := self._classificator.load_operations():
-			for error in errors:
-				self.printer.emit(error.text, message_type = error.type, origin = f"{error.line.module}.{error.line.number}")
+		if messages := self._classificator.load_operations():
+			has_errors: bool = False
 
-			self.printer.error("Failed to process title attributes due to validation problems.", origin = "classificator")
+			for message in messages:
+				if message.type is MessageType.Error: has_errors = True
+				self.printer.emit(message.text, message_type = message.type, origin = f"{message.line.module}.{message.line.number}")
+
+			if has_errors:
+				self.printer.error("Failed to process title attributes due to validation problems.", origin = "classificator")
 
 			return ProcessorSignal.ERROR
 

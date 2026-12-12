@@ -27,6 +27,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ### 🐛 Fixed
 - Chapter type property parsing if `None`.
 - Excessive chapter data merging.
+- Interprinig of `None` values in deprecated HTML elements.
 
 ## [1.0.0-rc.8] - 2026-12-04
 
