@@ -357,7 +357,6 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 		except exceptions.parsers.ParserNotFoundError as exception:
 			self.printer.error(f"Parser [b]{exception}[/b] not found.")
 
-
 	def _start_timer(self):
 		"""Start timer if enabled."""
 

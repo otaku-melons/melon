@@ -70,8 +70,7 @@ class ProcessorWithClassificator[PARAMS: "BaseParameters"](BaseCommandProcessor[
 
 			if has_errors:
 				self.printer.error("Failed to process title attributes due to validation problems.", origin = "classificator")
-
-			return ProcessorSignal.ERROR
+				return ProcessorSignal.ERROR
 
 	def _process_title_attributes(self, title_data: "BaseTitleData") -> ProcessorSignal | None:
 		"""

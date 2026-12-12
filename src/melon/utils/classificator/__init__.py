@@ -2,6 +2,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from dublib.cli.messages.types import MessageType
 from dublib.functions.data.dictionary import deep_merge
 
 from ...core import exceptions
@@ -60,8 +61,8 @@ class Classificator:
 			ClassificationError: Operation not found for attribute.
 		"""
 
-		if results := self.__operations_results.get(attribute_type):
-			if attribute in results:
+		if operation_results := self.__operations_results.get(attribute_type):
+			if attribute in operation_results:
 				return Action.OK
 
 		if self.is_flag_activated(Flag.ignorecase):
@@ -101,16 +102,18 @@ class Classificator:
 
 		messages: tuple[ValidationMessage, ...] = self.__validator.validate(self.__reader)
 
-		if messages:
-			return messages
+		for message in messages:
+			if message.type is MessageType.Error:
+				return messages
 
 		self.__flags = self.__parser.parse_flags(self.lines)
 		self.__operations = self.__interpreter.build_operations()
 
 		messages += self.__check_register()
 
-		if messages:
-			return messages
+		for message in messages:
+			if message.type is MessageType.Error:
+				return messages
 
 		results_buffer: dict[AttributeType, list[str]] = {}
 		for operation in self.__operations.values():
