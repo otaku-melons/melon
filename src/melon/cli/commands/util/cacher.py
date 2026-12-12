@@ -1,15 +1,15 @@
 from typing import TYPE_CHECKING, override
 
 from ....utils.cacher import Cacher
+from ...base import BaseCommandProcessor
 from ...base.templates import T_MultipleParsersRequired
-from ..melon._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
 
 	from ...base.structs import PreparedData
 
-class CommandProcessor(CommandProcessorTemplate[T_MultipleParsersRequired]):
+class CommandProcessor(BaseCommandProcessor[T_MultipleParsersRequired]):
 	"""Command processor."""
 
 	@override

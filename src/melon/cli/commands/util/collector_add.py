@@ -2,8 +2,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, override
 
 from ....utils.collector import Collector
+from ...base import BaseCommandProcessor
 from ...base.templates import T_SingleParserRequired
-from ..melon._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
@@ -17,7 +17,7 @@ class Parameters(T_SingleParserRequired):
 	slug: str
 	collection: str | None
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(BaseCommandProcessor[Parameters]):
 	"""Command processor."""
 
 	@override

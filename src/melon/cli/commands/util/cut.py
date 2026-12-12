@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, override
 from dublib.validators import ValidableType
 
 from ....utils.cutter import Cutter
+from ...base import BaseCommandProcessor
 from ...base.templates import BaseParameters
-from ..melon._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
@@ -22,7 +22,7 @@ class Parameters(BaseParameters):
 	output: Path | None
 	is_dry: bool
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(BaseCommandProcessor[Parameters]):
 	"""Command processor."""
 
 	#==========================================================================================#

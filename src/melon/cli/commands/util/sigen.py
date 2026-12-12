@@ -6,8 +6,8 @@ from dublib.functions.filesystem import json
 from dublib.validators import ValidableType
 
 from ....utils.unstubber import SignatureVersion, Unstubber
+from ...base import BaseCommandProcessor
 from ...base.templates import T_OptionalSingleParser
-from ..melon._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
@@ -22,7 +22,7 @@ class Parameters(T_OptionalSingleParser):
 	image: Path
 	signature_version: SignatureVersion
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(BaseCommandProcessor[Parameters]):
 	"""Command processor."""
 
 	#==========================================================================================#
