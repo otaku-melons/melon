@@ -149,8 +149,9 @@ class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirr
 			self.printer.error("No slugs for parsing.")
 			return
 
-		if signal := self._initialize_classificator(parameters.required_parser.configs_directory):
-			return signal
+		if parameters.is_classificator_enabled:
+			if signal := self._initialize_classificator(parameters.required_parser.configs_directory):
+				return signal
 
 		source_operator = self._launch_source_operator(parameters.required_parser)
 		statistics = self.__parse_slugs(parameters, source_operator, start_index)

@@ -28,6 +28,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Chapters numbering migrated to `float | int` types, `str` denied.
 
 ### 🐛 Fixed
+- Anchors causes errors about footnotes without ID.
 - Method `split()` from `HyperTextParser` clears processed tag content.
 - Chapter type property parsing if `None`.
 - Excessive chapter data merging.

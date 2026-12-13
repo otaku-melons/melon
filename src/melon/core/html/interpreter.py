@@ -265,6 +265,10 @@ class HyperTextInterpreter:
 		results: list[Footnote] = []
 
 		for anchor in anchors:
+
+			if not anchor.has_attr("data-footnote"):
+				continue
+
 			footnote_id: AttributeValueList | str | None = anchor.attrs.get("data-footnote")
 
 			if not footnote_id:
