@@ -170,6 +170,12 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 		for parser_name in parsers_names:
 			self.system_objects.manager.is_installed(parser_name)
 
+	def _end_timer(self):
+		"""Emit timer result if enabled."""
+
+		if self._timer is not None and not self._internal_storage.is_json_output:
+			self.printer.emit(f"Done in {self._timer.humanize_time(self._timer.elapsed)}.")
+
 	@abstractmethod
 	def _export_description(self) -> str:
 		"""
@@ -210,12 +216,6 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 			return ()
 
 		return tuple(element.strip() for element in query_value.split(","))
-
-	def _end_timer(self):
-		"""Emit timer result if enabled."""
-
-		if self._timer is not None and not self._internal_storage.is_json_output:
-			self.printer.emit(f"Done in {self._timer.ends()}.")
 
 	def _launch_source_operator(self, parser_operator: "ParserOperator") -> "BaseSourceOperator":
 		"""
@@ -361,4 +361,4 @@ class BaseCommandProcessor[PARAMS: "BaseParameters"](ABC):
 		"""Start timer if enabled."""
 
 		if self.options.use_timer:
-			self._timer = Timer(start = True)
+			self._timer = Timer()

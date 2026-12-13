@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.9]
 
 ### ✨ Added
+- Remaining time for parsing calculation based on progress and start time.
 - HTML elements can return `None` if has no content (used for filtering empty elements).
 - `HyperTextParser` parse paragraphs from `<span>` HTML tags by default.
 - Disabled warning for URL like paragraphs.

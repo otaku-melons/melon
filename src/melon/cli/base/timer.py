@@ -1,58 +1,66 @@
 import time
 
+import humanize
+
 class Timer:
-	"""Таймер времени исполнения."""
+	"""Execution timer."""
 
-	def __init__(self, start: bool = False):
+	def __init__(self):
+		"""Execution timer."""
+
+		self.__start_time: float = time.monotonic()
+
+	def get_remaining_time(self, progress: float) -> float | None:
 		"""
-		Таймер времени исполнения.
+		Get remaining execution time.
 
-		:param start: Указывает, нужно ли запустить таймер при инициализации.
-		:type start: bool
-		"""
+		Args:
+			progress (float): Execution progress.
 
-		self.__StartTime: float | None = None
+		Returns:
+			float | None: Remaining time or `None` if unprocessable.
 
-		if start: self.start()
-
-	def end(self) -> float:
-		"""
-		Завершает отсчёт интервала. Возвращает количество прошедших секунд.
-
-		:return: Время исполнения в секундах.
-		:rtype: float
-		:raises RuntimeError: Таймер не запущен.
+		Raises:
+			ValueError: Progress must be from 0 to 1.
 		"""
 
-		if not self.__StartTime: raise RuntimeError("Timer not started.")
+		if progress > 1 or progress < 0:
+			raise ValueError("Progress must be from 0 to 1.")
 
-		Delay = time.time() - self.__StartTime
-		self.__StartTime = None
+		if progress == 0:
+			return
 
-		return Delay
+		if progress == 1.0:
+			return 0.0
 
-	def ends(self) -> str:
+		elapsed: float = self.elapsed
+		total_estimated: float = elapsed / progress
+
+		return total_estimated - elapsed
+
+	def humanize_time(self, time: float) -> str:
 		"""
-		Завершает отсчёт интервала и возвращает форматированную строку времени.
+		Himanize time.
 
-		:return: Строковое представление времени исполнения.
-		:rtype: str
+		Args:
+			time (float): Time in seconds.
+
+		Returns:
+			str: Humanized time.
 		"""
 
-		OriginalDelay = self.end()
-		Delay = round(OriginalDelay, 2)
-		Minutes, Seconds = divmod(Delay, 60)
-		Minutes = int(Minutes)
-		Seconds = int(Seconds)
+		if time < 60:
+			return humanize.precisedelta(time, format = "%0.3f")
+		else:
+			return humanize.naturaldelta(time)
 
-		StrMinutes = ""
-		if Minutes: StrMinutes = f"{Minutes} minutes "
-		else: Seconds = Delay if Delay else round(OriginalDelay, 4)
-		StrTime = f"{StrMinutes}{Seconds} seconds"
+	def restart(self):
+		"""Restart timer."""
 
-		return StrTime
+		self.__start_time = time.monotonic()
 
-	def start(self):
-		"""Начинает отсчёт интервала времени."""
+	@property
+	def elapsed(self) -> float:
+		"""Elapsed time."""
 
-		self.__StartTime = time.time()
+		return time.monotonic() - self.__start_time

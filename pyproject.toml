@@ -15,6 +15,7 @@ dependencies = [
 	"dublib[cli,requestor]>=0.33.3",
 	"dulwich>=1.2.6",
 	"EbookLib>=0.21",
+	"humanize",
 	"imagehash",
 	"img2pdf",
 	"opencv-python-headless",

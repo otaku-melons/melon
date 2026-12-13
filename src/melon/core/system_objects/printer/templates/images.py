@@ -16,7 +16,7 @@ class ImageDownloadingFuture(_BaseTemplatesSection):
 	def _PostInitMethod(self):
 		"""Метод, выполняющийся после инициализации класса."""
 
-		self.__Timer = Timer(start = True)
+		self.__Timer = Timer()
 
 	def result(self, result: ImageDownloadingResult, show_path: bool = False):
 		"""
@@ -40,8 +40,8 @@ class ImageDownloadingFuture(_BaseTemplatesSection):
 			return
 
 		elif result.is_already_exists and not result.is_downloaded: self.printer.emit("Already exists.")
-		elif result.is_already_exists and result.is_downloaded: self.printer.emit(f"Overwritten in {self.__Timer.ends()}.")
-		else: self.printer.emit(f"Done in {self.__Timer.ends()}.")
+		elif result.is_already_exists and result.is_downloaded: self.printer.emit(f"Overwritten in {self.__Timer.humanize_time(self.__Timer.elapsed)}.")
+		else: self.printer.emit(f"Done in {self.__Timer.humanize_time(self.__Timer.elapsed)}.")
 
 		if show_path: self.printer.emit(f"Image path: \"{result.path}\".")
 

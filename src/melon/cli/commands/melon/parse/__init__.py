@@ -157,6 +157,16 @@ class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirr
 		statistics = self.__parse_slugs(parameters, source_operator, start_index)
 		self.printer.templates.parsing.summary(statistics)
 
+	def __emit_remaining_time(self, index: int, total: int):
+		"""Emit parsing remaining time."""
+
+		if self._timer and index > 0 and index < total - 1:
+			progress: float = (index + 1) / total
+			remaining_time: float | None = self._timer.get_remaining_time(progress)
+
+			if remaining_time:
+				self.printer.emit(f"Time left: {self._timer.humanize_time(remaining_time)}.")
+
 	def __get_images_level(self, content_type: ContentType, selected_level: ImagesLevel | None) -> ImagesLevel:
 		"""
 		Get images default images level.
@@ -204,7 +214,7 @@ class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirr
 
 		raise exceptions.parsing.ParsingError("Unable determine parsing target.")
 
-	def __parse_slugs(self, parameters: Parameters, source_operator: "BaseSourceOperator", start_index: int) -> ParsingStatistics:
+	def __parse_slugs(self, parameters: Parameters, source_operator: "BaseSourceOperator", start_index: int) -> ParsingStatistics:  # noqa: C901
 		"""
 		Парсит набор алиасов тайтлов.
 
@@ -236,6 +246,7 @@ class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirr
 
 			title = parser.init_empty_title(slug)
 			self.printer.templates.parsing.start(title.data, index, statistics.total)
+			self.__emit_remaining_time(index, statistics.total)
 
 			match self.__parse_safely(parameters, parser, title):
 
