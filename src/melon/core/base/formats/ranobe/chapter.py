@@ -158,8 +158,7 @@ class Chapter(BaseChapter):
 		footnotes: dict[str, list[str]] = {}
 
 		for footnote in self.__footnotes:
-			html_elements: list[str] = [element.to_html() for element in footnote.elements]
-			footnotes[footnote.id] = html_elements
+			footnotes[footnote.id] = [html for element in footnote.elements if (html := element.to_html()) is not None]
 
 		self._data["footnotes"] = footnotes
 
@@ -171,4 +170,4 @@ class Chapter(BaseChapter):
 			tuple[str, ...]: HTML lines.
 		"""
 
-		return tuple(element.to_html() for element in self.__elements)
+		return tuple(html for element in self.__elements if (html := element.to_html()) is not None)

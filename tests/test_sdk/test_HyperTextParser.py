@@ -218,7 +218,8 @@ def test_parse_paragraphs():
 	paragraphs = parser.parse_paragraphs(tag, allow_footnotes = True)
 	assert len(paragraphs[0].footnotes) == 1
 
-	paragraph_html: str = paragraphs[0].to_html()
+	paragraph_html: str | None = paragraphs[0].to_html()
+	assert paragraph_html is not None
 	assert ">*</a></p>" in paragraph_html # Check footnote content replacing by *.
 	assert paragraph_html.startswith("<p>sometext<a") # Check is unresolved styles removed.
 

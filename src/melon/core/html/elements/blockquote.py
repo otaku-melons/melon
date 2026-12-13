@@ -75,7 +75,7 @@ class Blockquote(AlignableElement):
 		if not self._elements:
 			return ""
 
-		content: str = "".join(element.to_html() for element in self._elements)
+		content: str = "".join(html for element in self._elements if (html := element.to_html()) is not None)
 		align: str = f" style=\"text-align: {self._align.value}\"" if self._align else ""
 
 		return f"<{self.element_tag}{align}>{content}</{self.element_tag}>"

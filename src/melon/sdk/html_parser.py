@@ -243,7 +243,7 @@ class HyperTextParser:
 		except ValueError:
 			pass
 
-	def parse_blockquote(self, tag: Tag, paragraphs_tags: "Sequence[str]" = ("p", "pre"), from_strings: bool = True) -> Blockquote | None:
+	def parse_blockquote(self, tag: Tag, paragraphs_tags: "Sequence[str]" = ("span", "p", "pre"), from_strings: bool = True) -> Blockquote | None:
 		"""
 		Parse blockquote.
 

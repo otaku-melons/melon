@@ -13,15 +13,15 @@ class BaseElement(ABC):
 
 		self._post_init()
 
-	def to_html(self) -> str:
+	def to_html(self) -> str | None:
 		"""
 		Convert element to HTML representation.
 
 		Returns:
-			str: HTML representation of element.
+			str | None: HTML representation of element.
 		"""
 
-		return self._to_html()
+		return self._to_html() or None
 
 	@property
 	def element_tag(self) -> str:
