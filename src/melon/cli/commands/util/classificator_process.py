@@ -122,13 +122,13 @@ class CommandProcessor(ProcessorWithClassificator[Parameters]):
 				parser = source_operator.launch_parser(current_content_type)
 
 			title = parser.init_empty_title(typing_result.slug)
-			progress: str = self.__get_progress(index, targets_count)
+			self.printer.templates.parsing.progress(index, targets_count)
 
 			if title.load(target, By.Filename):
-				self.printer.emit(f"{progress}Loaded file: [i]{target}[/i].")
+				self.printer.emit(f"Loaded file: [i]{target}[/i].")
 			else:
-				self.printer.error(f"{progress}Unable load file: [b]{target}[/b].")
-				return
+				self.printer.error(f"Unable load file: [b]{target}[/b].")
+				continue
 
 			if self._process_title_attributes(title.data):
 				self.printer.error("Processing failed.")
@@ -136,27 +136,6 @@ class CommandProcessor(ProcessorWithClassificator[Parameters]):
 
 			saving_result = parser.save()
 			self.printer.templates.parsing.saving_result(saving_result)
-
-	def __get_progress(self, index: int, total: int) -> str:
-		"""
-		Generate progress substring.
-
-		Args:
-			index (int): Target index.
-			total (int): Targets count.
-
-		Returns:
-			str: Progress substring.
-		"""
-
-		# TODO: Use progress template.
-
-		if total < 2:
-			return ""
-
-		index += 1
-
-		return f"[{index}/{total}] "
 
 	def __get_targets(self, parameters: Parameters, source_operator: "BaseSourceOperator") -> tuple[str, ...]:
 		"""

@@ -7,7 +7,7 @@ from ....builders.manga import MangaBuilder, MangaOutputFormats
 from ....core import exceptions
 from ....core.base.formats.base_format.enums import By
 from ....core.base.parser.enums import ContentType
-from ...base.presets import ProcessorWithMirrorKey
+from ...base.presets import ProcessorWithMirror
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
 
@@ -28,7 +28,7 @@ class Parameters(T_SingleParserRequired):
 	volume_template: str | None
 	is_sort_by_volumes: bool
 
-class CommandProcessor(ProcessorWithMirrorKey[Parameters]):
+class CommandProcessor(ProcessorWithMirror[Parameters]):
 	"""Command processor."""
 
 	@override

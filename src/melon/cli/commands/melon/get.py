@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, override
 from dublib.validators import ValidableType
 
 from ....utils.cutter import Cutter
-from ...base.presets import ProcessorWithMirrorKey
+from ...base.presets import ProcessorWithMirror
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_ForceModeRequired, T_SingleParserRequired
 
@@ -25,7 +25,7 @@ class Parameters(T_ForceModeRequired, T_SingleParserRequired):
 	name: str | None
 	is_cut: bool
 
-class CommandProcessor(ProcessorWithMirrorKey[Parameters]):
+class CommandProcessor(ProcessorWithMirror[Parameters]):
 	"""Command processor."""
 
 	@override

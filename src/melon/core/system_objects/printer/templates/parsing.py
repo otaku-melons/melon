@@ -97,7 +97,7 @@ class ParsingTemplates(_BaseTemplatesSection):
 
 		number: int = index + 1
 		progress: float = round(number / count * 100, 2)
-		number_string: str = f"[magenta]{number}[/magenta]"
+		number_string: str = f"[bright_magenta]{number}[/bright_magenta]"
 		progress_string: str = stringify_float(progress)
 		progress_styled_string = f"[cyan]{progress_string}%[/cyan]"
 

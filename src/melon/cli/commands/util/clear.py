@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, override
 from dublib.functions.filesystem import clear_directory
 
 from ....utils.collector import Collector
-from ...base.presets import ProcessorWithMirrorKey
+from ...base.presets import ProcessorWithMirror
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
 
@@ -40,7 +40,7 @@ class Parameters(T_SingleParserRequired):
 # >>>>> ОСНОВНОЙ КЛАСС <<<<< #
 #==========================================================================================#
 
-class CommandProcessor(ProcessorWithMirrorKey[Parameters]):
+class CommandProcessor(ProcessorWithMirror[Parameters]):
 	"""Command processor."""
 
 	#==========================================================================================#

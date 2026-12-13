@@ -1,20 +1,19 @@
 from typing import TYPE_CHECKING
 
 from dublib.cli.messages.types import MessageType
-from dublib.validators import ValidableType
 
-from ...utils.classificator import Classificator
-from ..base import BaseCommandProcessor
-from .signals import ProcessorSignal
+from ....utils.classificator import Classificator
+from ...base import BaseCommandProcessor
+from ..signals import ProcessorSignal
 
 if TYPE_CHECKING:
 	from pathlib import Path
 
 	from dublib.cli.terminalyzer import ModelsGroup
 
-	from ...core.base.formats.base_format.data import BaseTitleData
-	from ...core.system_objects import SystemObjects
-	from ..base.templates import BaseParameters
+	from ....core.base.formats.base_format.data import BaseTitleData
+	from ....core.system_objects import SystemObjects
+	from ...base.templates import BaseParameters
 
 class ProcessorWithClassificator[PARAMS: "BaseParameters"](BaseCommandProcessor[PARAMS]):
 	"""Command processor preset."""
@@ -96,12 +95,3 @@ class ProcessorWithClassificator[PARAMS: "BaseParameters"](BaseCommandProcessor[
 				self.printer.warning(f"Attribute \"{attribute}\" purged.")
 
 			self.printer.emit("Attributes classified.")
-
-class ProcessorWithMirrorKey[PARAMS: "BaseParameters"](BaseCommandProcessor[PARAMS]):
-	"""Command processor preset."""
-
-	def _add_mirror_key(self):
-		"""Add mirror key to command model."""
-
-		self._internal_storage.is_mirror_available = True
-		self._model.base.add_key("--mirror", value_type = ValidableType.Domain, description = "Source mirror to requests.")

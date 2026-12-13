@@ -6,7 +6,7 @@ from dublib.validators import ValidableType
 from ....core import exceptions
 from ....core.base.formats.base_format.enums import By
 from ....core.base.parser.enums import ImagesLevel
-from ...base.presets import ProcessorWithMirrorKey
+from ...base.presets import ProcessorWithMirror
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
 
@@ -24,7 +24,7 @@ class Parameters(T_SingleParserRequired):
 	images_level: ImagesLevel
 	is_target_chapter: bool
 
-class CommandProcessor(ProcessorWithMirrorKey[Parameters]):
+class CommandProcessor(ProcessorWithMirror[Parameters]):
 	"""Command processor."""
 
 	@override

@@ -9,7 +9,7 @@ from .....core import exceptions
 from .....core.base.parser.enums import ContentType, ImagesLevel
 from .....core.system_objects.printer.templates.parsing import ParsingStatistics
 from .....utils.classificator import Classificator
-from ....base.presets import ProcessorWithClassificator, ProcessorWithMirrorKey
+from ....base.presets import ProcessorWithClassificator, ProcessorWithMirror
 from ....base.signals import ProcessorSignal
 from ....base.templates import T_ForceModeRequired, T_SingleParserRequired
 from . import targets
@@ -37,7 +37,7 @@ class Parameters(T_ForceModeRequired, T_SingleParserRequired):
 	is_classificator_enabled: bool
 	is_cold_saving: bool
 
-class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirrorKey[Parameters]):
+class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirror[Parameters]):
 	"""Command processor."""
 
 	@property
