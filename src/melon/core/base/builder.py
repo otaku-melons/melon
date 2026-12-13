@@ -82,7 +82,7 @@ class BaseBuilder:
 		self._Printer = self._SystemObjects.printer
 
 		self._Portals = parser.source_operator.portals
-		self._ParserTempDirectory = self._Temper.get_parser_temp_directory(self._Parser.manifest.parser_name)
+		self._ParserTempDirectory = self._Temper.get_parser_temp_directory(self._Parser.source_operator.parser_name)
 
 		self._BuildSystem: str | None = None
 		self._ChapterNameTemplate: str = "{ch_word} {ch_number}{if:name:. } {name}"

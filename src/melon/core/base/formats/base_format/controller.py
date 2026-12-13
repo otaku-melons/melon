@@ -49,7 +49,7 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 			title_controller = self,
 			title_format = "melon-" + type(self).__name__.lower(),
 		)
-		self._data.set_domain(self._parser.manifest.domain)
+		self._data.set_domain(self._parser.source_operator.domain)
 		self._data.set_slug(self._slug)
 
 		self._local_file_path: Path | None = None

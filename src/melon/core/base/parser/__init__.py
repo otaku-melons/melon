@@ -26,7 +26,6 @@ if TYPE_CHECKING:
 	from ..formats.base_format.controller import BaseTitleController
 	from ..source_operator import BaseSourceOperator
 	from ..structs.image import ImageData
-	from .components.manifest import ParserManifest
 	from .components.settings import ParserSettings
 
 class BaseParser[SO: "BaseSourceOperator", CSM: "BaseModel", T: "BaseTitleController[BaseTitleData[BaseChapter]]"](ABC):
@@ -210,12 +209,6 @@ class BaseParser[SO: "BaseSourceOperator", CSM: "BaseModel", T: "BaseTitleContro
 		"""Оператор скачивания изображений."""
 
 		return self._source_operator.images_downloader
-
-	@property
-	def manifest(self) -> "ParserManifest":
-		"""Манифест парсера."""
-
-		return self._source_operator.manifest
 
 	@property
 	def temp_directory(self) -> Path:

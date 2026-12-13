@@ -14,7 +14,6 @@ from ..parser.components.images_downloader import (
 	ImageDownloadingResult,
 	ImagesDownloader,
 )
-from ..parser.components.manifest import ParserManifest
 from ..parser.components.settings import ParserSettings
 from ..parser.enums import ContentType, ImagesLevel
 from ..structs.title import TitleDescriptor
@@ -47,6 +46,9 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		"""
 
 		self._parser_operator: ParserOperator = parser_operator
+
+		self._domain: str = types.Domain.parse(self._export_domain())
+		self._mirror: str | None = None
 
 		self.parser_operator.settings.parse_custom_settings(self._export_custom_settings_model())
 
@@ -259,14 +261,20 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		if mirror:
 			mirror = types.Domain.parse(mirror)
 
-		if mirror == self.manifest.original_domain or mirror == self.manifest.mirror:
+		if mirror == self.original_domain or mirror == self.mirror:
 			return False
 
-		self.manifest.set_mirror(mirror)
-		self.requestor.config.headers.set("referer", f"https://{self.manifest.domain}/")
+		self.set_mirror(mirror)
+		self.requestor.config.headers.set("referer", f"https://{self.domain}/")
 		self._post_mirror_changing(mirror)
 
 		return True
+
+	@property
+	def domain(self) -> str:
+		"""Mirror domain if used or original domain."""
+
+		return self._mirror or self.original_domain
 
 	@property
 	def images_downloader(self) -> ImagesDownloader:
@@ -295,10 +303,16 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		return self._is_implemented(self._collect_slugs)
 
 	@property
-	def manifest(self) -> ParserManifest:
-		"""Parser manifest."""
+	def mirror(self) -> str | None:
+		"""Mirror domain."""
 
-		return self._parser_operator.manifest
+		return self._mirror
+
+	@property
+	def original_domain(self) -> str:
+		"""Original source domain."""
+
+		return self._domain
 
 	@property
 	def parser_name(self) -> str:
@@ -388,6 +402,12 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		Returns:
 			type[BaseModel]: Custom parser settings model.
 		"""
+
+		pass
+
+	@abstractmethod
+	def _export_domain(self) -> str:
+		"""Export source domain."""
 
 		pass
 
@@ -493,7 +513,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 
 		Config.headers.generate_user_agent(("desktop",))
 		Config.headers.automatically_accept_client_hints(True)
-		Config.headers.add("referer", f"https://{self.manifest.domain}/")
+		Config.headers.add("referer", f"https://{self.domain}/")
 
 		WebRequestorObject = WebRequestor(Config)
 		WebRequestorObject.add_proxies(self.settings.network.proxies)

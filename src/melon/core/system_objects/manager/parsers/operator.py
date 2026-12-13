@@ -7,7 +7,6 @@ from pydantic import TypeAdapter
 from dublib.functions.data import dictionary
 from dublib.functions.filesystem import json
 
-from ....base.parser.components.manifest import ParserManifest
 from ....base.parser.components.settings import ParserSettings
 from ....base.parser.components.settings.models import SettingsModel
 from ....base.parser.enums import ContentType
@@ -41,7 +40,6 @@ class ParserOperator:
 
 		self.__extensions_manager: ExtensionsManager = ExtensionsManager(self)
 
-		self.__manifest: ParserManifest = ParserManifest(self.system_objects, self.name)
 		self.__settings: ParserSettings = ParserSettings(self)
 		self.__supported_content_types: tuple[ContentType, ...] = self.__get_supported_content_types()
 
@@ -118,12 +116,6 @@ class ParserOperator:
 		"""Extensions manager."""
 
 		return self.__extensions_manager
-
-	@property
-	def manifest(self) -> ParserManifest:
-		"""Parser manifest."""
-
-		return self.__manifest
 
 	@property
 	def name(self) -> str:

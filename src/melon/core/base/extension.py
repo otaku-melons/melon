@@ -11,7 +11,6 @@ if TYPE_CHECKING:
 	from ...core.system_objects import SystemObjects
 	from ...core.system_objects.printer.portals import Portals
 	from ..system_objects.manager.extensions.registrator import Registrator
-	from .parser.components.manifest import ParserManifest
 	from .source_operator import BaseSourceOperator
 
 class EmptySettingsModel(BaseModel):
@@ -50,12 +49,6 @@ class BaseExtension[SO: "BaseSourceOperator", EO: BaseModel = BaseModel]:
 		"""Extension identifier."""
 
 		return self.package_name.replace("_", ".", count = 1)
-
-	@property
-	def manifest(self) -> "ParserManifest":
-		"""Parser manifest."""
-
-		return self._source_operator.manifest
 
 	@property
 	def name(self) -> str:
