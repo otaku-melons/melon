@@ -9,15 +9,13 @@ from .....core import exceptions
 from .....core.base.parser.enums import ContentType, ImagesLevel
 from .....core.system_objects.printer.templates.parsing import ParsingStatistics
 from .....utils.classificator import Classificator
+from ....base.presets import ProcessorWithClassificator, ProcessorWithMirrorKey
 from ....base.signals import ProcessorSignal
 from ....base.templates import T_ForceModeRequired, T_SingleParserRequired
-from .._base import CommandProcessorTemplate
 from . import targets
 from .enums import ParsingSignal
 
 if TYPE_CHECKING:
-	from pathlib import Path
-
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
 
 	from .....core.base.formats.base_format.controller import BaseTitleController
@@ -39,7 +37,7 @@ class Parameters(T_ForceModeRequired, T_SingleParserRequired):
 	is_classificator_enabled: bool
 	is_cold_saving: bool
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirrorKey[Parameters]):
 	"""Command processor."""
 
 	@property
@@ -151,8 +149,8 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			self.printer.error("No slugs for parsing.")
 			return
 
-		if self.__initialize_classificator(parameters) is False:
-			return
+		if signal := self._initialize_classificator(parameters.required_parser.configs_directory):
+			return signal
 
 		source_operator = self._launch_source_operator(parameters.required_parser)
 		statistics = self.__parse_slugs(parameters, source_operator, start_index)
@@ -204,36 +202,6 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			if target.is_used: return target
 
 		raise exceptions.parsing.ParsingError("Unable determine parsing target.")
-
-	# TODO: Use preset.
-	def __initialize_classificator(self, parameters: Parameters) -> bool | None:
-		"""
-		Initialize attributes classificator.
-
-		Args:
-			parameters (Parameters): Required by command parameters.
-
-		Returns:
-			bool | None: `False` if validation failed.
-		"""
-
-		if not parameters.is_classificator_enabled:
-			return
-
-		script_entry_point: Path = parameters.required_parser.configs_directory / "classificator" / "main.mcs"
-
-		if not script_entry_point.exists():
-			return
-
-		self.__classificator = Classificator(script_entry_point)
-
-		if errors := self.__classificator.load_operations():
-			for error in errors:
-				self.printer.emit(error.text, message_type = error.type, origin = f"{error.line.module}.{error.line.number}")
-
-			self.printer.error("Failed to process title attributes due to validation problems.", origin = "classificator")
-
-			return False
 
 	def __parse_slugs(self, parameters: Parameters, source_operator: "BaseSourceOperator", start_index: int) -> ParsingStatistics:
 		"""
@@ -319,19 +287,8 @@ class CommandProcessor(CommandProcessorTemplate[Parameters]):
 			parser.parse()
 			self.printer.emit(f"Title ID: [b]{title.data.id}[/b].")
 
-			if self.classificator:
-				result = self.classificator.process_title(title.data)
-
-				for attribute in result.not_found:
-					self.printer.error(f"Operation not found for attribute \"{attribute}\".", origin = "classificator")
-
-				if result.not_found:
-					return ParsingSignal.Error
-
-				for attribute in result.purged:
-					self.printer.warning(f"Attribute \"{attribute}\" purged.")
-
-				self.printer.emit("Attributes classified.")
+			if self._process_title_attributes(title.data):
+				return ParsingSignal.Error
 
 			if not parameters.force_mode:
 				MergedChaptersCount = title.merge()

@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING, override
 from dublib.validators import ValidableType
 
 from ....utils.cutter import Cutter
+from ...base.presets import ProcessorWithMirrorKey
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_ForceModeRequired, T_SingleParserRequired
-from ._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
@@ -25,7 +25,7 @@ class Parameters(T_ForceModeRequired, T_SingleParserRequired):
 	name: str | None
 	is_cut: bool
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(ProcessorWithMirrorKey[Parameters]):
 	"""Command processor."""
 
 	@override

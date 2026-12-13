@@ -7,9 +7,9 @@ from ....builders.manga import MangaBuilder, MangaOutputFormats
 from ....core import exceptions
 from ....core.base.formats.base_format.enums import By
 from ....core.base.parser.enums import ContentType
+from ...base.presets import ProcessorWithMirrorKey
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
-from ._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
@@ -28,7 +28,7 @@ class Parameters(T_SingleParserRequired):
 	volume_template: str | None
 	is_sort_by_volumes: bool
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(ProcessorWithMirrorKey[Parameters]):
 	"""Command processor."""
 
 	@override

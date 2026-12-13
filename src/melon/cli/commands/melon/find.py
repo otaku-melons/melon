@@ -4,9 +4,9 @@ from typing import TYPE_CHECKING, override
 from dublib.validators import ValidableType
 
 from ....core.base.structs.title import TitleDescriptor
+from ...base import BaseCommandProcessor
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
-from ._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
@@ -21,7 +21,7 @@ class Parameters(T_SingleParserRequired):
 	title_id: int | None
 	is_json_output: bool
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(BaseCommandProcessor[Parameters]):
 	"""Command processor."""
 
 	#==========================================================================================#

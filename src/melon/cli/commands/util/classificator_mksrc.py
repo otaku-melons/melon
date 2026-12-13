@@ -2,9 +2,9 @@ from typing import TYPE_CHECKING, override
 
 from dublib.functions.filesystem import json
 
+from ...base.presets import ProcessorWithMirrorKey
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
-from ..melon._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from pathlib import Path
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 	from ....core.base.source_operator.enums import AttributeType
 	from ...base.structs import PreparedData
 
-class CommandProcessor(CommandProcessorTemplate[T_SingleParserRequired]):
+class CommandProcessor(ProcessorWithMirrorKey[T_SingleParserRequired]):
 	"""Command processor."""
 
 	@override

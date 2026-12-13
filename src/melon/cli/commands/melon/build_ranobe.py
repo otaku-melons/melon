@@ -7,9 +7,9 @@ from ....builders.ranobe import RanobeBuilder
 from ....core import exceptions
 from ....core.base.formats.base_format.enums import By
 from ....core.base.parser.enums import ContentType
+from ...base.presets import ProcessorWithMirrorKey
 from ...base.signals import ProcessorSignal
 from ...base.templates import T_SingleParserRequired
-from ._base import CommandProcessorTemplate
 
 if TYPE_CHECKING:
 	from dublib.cli.terminalyzer import CommandEntity, CommandModel
@@ -23,7 +23,7 @@ class Parameters(T_SingleParserRequired):
 	filename: str
 	branch_id: int | None
 
-class CommandProcessor(CommandProcessorTemplate[Parameters]):
+class CommandProcessor(ProcessorWithMirrorKey[Parameters]):
 	"""Command processor."""
 
 	@override
