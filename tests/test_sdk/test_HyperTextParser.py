@@ -228,9 +228,11 @@ def test_split():
 	soup = BeautifulSoup(html, "html.parser")
 	tag = soup.find("div")
 	assert tag is not None
+	tag_string: str = str(tag)
 
 	parts: tuple[Tag, ...] = parser.split(tag)
 
+	assert tag_string == str(tag)
 	assert len(parts) == 4
 
 	results_strings: tuple[str, ...] = (

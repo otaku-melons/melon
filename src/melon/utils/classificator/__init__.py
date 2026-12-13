@@ -111,6 +111,7 @@ class Classificator:
 
 		messages += self.__check_register()
 
+		# TODO: Optimize.
 		for message in messages:
 			if message.type is MessageType.Error:
 				return messages

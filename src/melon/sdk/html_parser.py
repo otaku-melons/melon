@@ -1,3 +1,4 @@
+from copy import copy
 from typing import TYPE_CHECKING
 
 from bs4 import BeautifulSoup, NavigableString, PageElement, Tag
@@ -271,7 +272,7 @@ class HyperTextParser:
 
 		return blockquote
 
-	def parse_elements(self, tag: Tag, allow_footnotes: bool, paragraphs_tags: "Sequence[str]" = ("p", "pre"), from_strings: bool = True) -> tuple["BaseElement | ImageData", ...]:  # noqa: C901
+	def parse_elements(self, tag: Tag, allow_footnotes: bool, paragraphs_tags: "Sequence[str]" = ("span", "p", "pre"), from_strings: bool = True) -> tuple["BaseElement | ImageData", ...]:  # noqa: C901
 		"""
 		Parse elements from tag childrens.
 
@@ -528,7 +529,7 @@ class HyperTextParser:
 						add_paragraph()
 
 			else:
-				current_content.append(child)
+				current_content.append(copy(child))
 
 		add_paragraph()
 

@@ -10,6 +10,8 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.0.0-rc.9]
 
 ### ✨ Added
+- `HyperTextParser` parse paragraphs from `<span>` HTML tags by default.
+- Disabled warning for URL like paragraphs.
 - Already parsed titles genres and tags processing.
 - Models for titles formats.
 - Full classificator script validation before processing run.
@@ -25,6 +27,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Chapters numbering migrated to `float | int` types, `str` denied.
 
 ### 🐛 Fixed
+- Method `split()` from `HyperTextParser` clears processed tag content.
 - Chapter type property parsing if `None`.
 - Excessive chapter data merging.
 - Interprinig of `None` values in deprecated HTML elements.

@@ -1,6 +1,9 @@
+import warnings
 from abc import ABC, abstractmethod
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, MarkupResemblesLocatorWarning
+
+warnings.filterwarnings("ignore", category = MarkupResemblesLocatorWarning)
 
 class BaseElement(ABC):
 	"""Base chapter element."""
