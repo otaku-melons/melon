@@ -190,8 +190,6 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 				unused_images_removed = 0,
 			)
 
-		self._sort_attributes()
-		self._sort_metadata_images()
 		data: dict[str, Any] = self._data.to_dict(sorting)
 
 		is_local_file_equal: bool = self._is_local_file_equal(data)
@@ -225,6 +223,25 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 			is_local_file_affected = is_local_file_renamed,
 			unused_images_removed = self._clear_unused_images(),
 		)
+
+	def sort_attributes(self):
+		"""Sort title attributes."""
+
+		self._data.set_genres(sorted(self._data.genres))
+		self._data.set_tags(sorted(self._data.tags))
+		self._data.set_franchises(sorted(self._data.franchises))
+
+		self._data.set_persons(
+			sorted(self._data.perons, key = lambda person: person.name),
+		)
+
+	def sort_metadata_images(self):
+		"""Sort metadata images."""
+
+		self.data.set_covers(self._sort_images(self.data.covers))
+
+		for person in self.data.perons:
+			person.set_images(self._sort_images(person.images))
 
 	@property
 	def chapters_count(self) -> int:
@@ -556,17 +573,6 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 				self._local_file_path = Path(entry.path)
 				return data
 
-	def _sort_attributes(self):
-		"""Sort title attributes."""
-
-		self._data.set_genres(sorted(self._data.genres))
-		self._data.set_tags(sorted(self._data.tags))
-		self._data.set_franchises(sorted(self._data.franchises))
-
-		self._data.set_persons(
-			sorted(self._data.perons, key = lambda person: person.name),
-		)
-
 	def _sort_images(self, images: "Sequence[ImageData]") -> tuple["ImageData", ...]:
 		"""
 		Sort images by sizes.
@@ -590,14 +596,6 @@ class BaseTitleController[TD: "BaseTitleData"](ABC):
 			sorted_covers = sorted_covers[:1]
 
 		return sorted_covers
-
-	def _sort_metadata_images(self):
-		"""Sort metadata images."""
-
-		self.data.set_covers(self._sort_images(self.data.covers))
-
-		for person in self.data.perons:
-			person.set_images(self._sort_images(person.images))
 
 	def _try_read_json(self, file: "PathLike[str] | str") -> dict | None:
 		"""

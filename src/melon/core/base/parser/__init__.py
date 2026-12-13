@@ -140,11 +140,13 @@ class BaseParser[SO: "BaseSourceOperator", CSM: "BaseModel", T: "BaseTitleContro
 		return self._title
 
 	def parse(self):
-		"""Получает основные данные тайтла."""
+		"""Get main title data and sort attributes and metainfo images."""
 
 		self._run_extensions_methods(ParsingStep.BeforeParsing)
 
 		self._parse()
+		self.title.sort_attributes()
+		self.title.sort_metadata_images()
 
 		self._run_extensions_methods(ParsingStep.AfterParsing)
 
