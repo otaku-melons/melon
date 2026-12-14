@@ -8,7 +8,6 @@ from dublib.validators import ValidableType
 from .....core import exceptions
 from .....core.base.parser.enums import ContentType, ImagesLevel
 from .....core.system_objects.printer.templates.parsing import ParsingStatistics
-from .....utils.classificator import Classificator
 from ....base.presets import ProcessorWithClassificator, ProcessorWithMirror
 from ....base.signals import ProcessorSignal
 from ....base.templates import T_ForceModeRequired, T_SingleParserRequired
@@ -39,12 +38,6 @@ class Parameters(T_ForceModeRequired, T_SingleParserRequired):
 
 class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirror[Parameters]):
 	"""Command processor."""
-
-	@property
-	def classificator(self) -> Classificator | None:
-		"""Attributes classificator."""
-
-		return self.__classificator
 
 	@override
 	def _build_model(self, model: "CommandModel") -> "CommandModel":
@@ -120,12 +113,6 @@ class CommandProcessor(ProcessorWithClassificator[Parameters], ProcessorWithMirr
 			is_classificator_enabled = not entity.check_flag("-no-classificator"),
 			is_cold_saving = not entity.check_flag("-no-cold-save"),
 		)
-
-	@override
-	def _post_init(self):
-		"""Execute after instance initialization."""
-
-		self.__classificator: Classificator | None = None
 
 	@override
 	def _process(self, parameters: Parameters) -> ProcessorSignal | None:
