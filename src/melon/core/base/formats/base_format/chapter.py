@@ -1,14 +1,14 @@
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any
 
+from pydantic import BaseModel, TypeAdapter
+
 from dublib.functions.data import deep_copy, zerotify
 from dublib.functions.data.dictionary import insert_dictionary_after_key
 from dublib.functions.data.string import remove_recurring_substrings
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
-
-	from pydantic import BaseModel
 
 	from ....html.interpreter import HyperTextInterpreter
 	from ...parser import BaseParser
@@ -135,7 +135,9 @@ class BaseChapter(ABC):
 		"""
 
 		self._parser: BaseParser[BaseSourceOperator, BaseModel, BaseTitleController] = parser
+
 		self._html_interpreter: HyperTextInterpreter = self._parser.title.html_interpreter
+		self._ephemeral_data: dict[str, Any] = {}
 
 		self._data: dict[str, Any] = {
 			"id": chapter_id,
@@ -195,6 +197,33 @@ class BaseChapter(ABC):
 		self.clear()
 		self._from_dict(data)
 		self.extra_data.from_dict(data)
+
+	def get_validated_ephemeral_data[T: BaseModel](self, model: type[T]) -> T:
+		"""
+		Get ephemeral data with validation model.
+
+		Args:
+			model (type[T]): Validation model.
+
+		Returns:
+			T: Description.
+		"""
+
+		return TypeAdapter(model).validate_python(self._ephemeral_data)
+
+	def set_ephemeral_data(self, data: dict[str, Any] | BaseModel) -> None:
+		"""
+		Set ephemeral data. Not stored in descriptive files and lives only in runtime.
+
+		Args:
+			data (dict[str, Any] | BaseModel): Data.
+		"""
+
+		if isinstance(data, BaseModel):
+			self._ephemeral_data = TypeAdapter(data.__class__).dump_python(data)
+			return
+
+		self._ephemeral_data = data
 
 	def set_is_paid(self, is_paid: bool | None):
 		"""
@@ -323,6 +352,12 @@ class BaseChapter(ABC):
 		"""Workers."""
 
 		return tuple(self._data["workers"])
+
+	@property
+	def ephemeral_data(self) -> dict[str, Any]:
+		"""Ephemeral data."""
+
+		return self._ephemeral_data
 
 	@property
 	def extra_data(self) -> ExtraData:
