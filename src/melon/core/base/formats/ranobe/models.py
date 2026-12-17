@@ -16,4 +16,4 @@ class RanobeModel(BaseTitleModel[RanobeChapterModel]):
 	"""Ranobe model."""
 
 	format: Literal["melon-ranobe"]
-	original_language: Annotated[str, types.LanguageCode]
+	original_language: Annotated[str, types.LanguageCode] | None
