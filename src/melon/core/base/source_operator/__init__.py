@@ -264,7 +264,7 @@ class BaseSourceOperator[CSM: "BaseModel"](ABC):
 		if mirror == self.original_domain or mirror == self.mirror:
 			return False
 
-		self.set_mirror(mirror)
+		self._mirror = mirror
 		self.requestor.config.headers.set("referer", f"https://{self.domain}/")
 		self._post_mirror_changing(mirror)
 
