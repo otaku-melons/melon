@@ -21,14 +21,14 @@ class Fetcher:
 
 		self.__source_operator: BaseSourceOperator = source_operator
 
-	def get[T: "BaseModel"](self, url: str, params: dict[str, int | str], model: type[T], error_message: str | None = None) -> T:
+	def get[T: "BaseModel"](self, url: str, model: type[T], params: dict[str, float | int | str] | None = None, error_message: str | None = None) -> T:
 		"""
 		Execute GET request and validate JSON response with [pydantic](https://github.com/pydantic/PYDANTIC) model.
 
 		Args:
 			url (str): URL.
-			params (dict[str, int | str]): Request parameters.
 			model (type[T]): Validation model.
+			params (dict[str, float | int | str] | None): Request parameters.
 			error_message (str | None): Error message if failed.
 
 		Returns:
